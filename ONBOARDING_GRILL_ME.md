@@ -1,27 +1,27 @@
-# First-Run Onboarding Interview ("Grill Me") — 3 Fast Rounds to Your First Great Print
+# A short interview for your 5M Pro
 
-Paste **"Help me set up my FlashForge Adventurer 5M Pro — grill me 2 questions at a time"** in **Antigravity** (or Gemini Web). Gemini starts with getting a clean first layer *before* worrying about advanced materials, CAD installs, or Wi-Fi.
+Use this when the owner asks to get started or says “grill me”. If they already have a question, help with that first. They know their printer and are learning how to collaborate with AI. Ask **at most two questions per message**. Read the request and any attachments first. Skip answered questions, accept “I don't know”, and stop interviewing once you can help.
 
----
+## 1. Learn their routine
 
-## Round 1 — Get Printing (Zero Installs Needed!)
-1. **Where are you starting from?** Is your **Adventurer 5M Pro** brand new (confirm the 4 bottom platform shipping screws are out!), already printing cleanly, or recovering from a recent nozzle swap / print hiccup?
-2. **What filament is loaded & which FlashForge app do you open on your Mac?** (e.g., standard PLA on the spool; **FlashPrint 5**, **Orca-FlashForge**, or **Flash Studio Desktop** — we keep whichever slicer you already know!).
+- “What do you usually print, and what would you like to improve?”
+- “Which slicer do you use?”
 
-## Round 2 — Nozzle Safety & First-Layer Check
-3. **Which nozzle is physically clicked in right now (`0.4 mm` stock or `0.6 mm` hardened steel)?** *(If you recently swapped nozzles, Gemini will walk you through the 60-second **Nozzle-Swap Safety Check** in `docs/NOZZLE_SWAP_AND_FIRST_LAYER.md` — flush red latches, rear 4-pin check, matching touchscreen + slicer size, and full Bed Leveling + PID calibration!)*
-4. **Build plate & Layer 1 sanity check:** Are you using the stock textured PEI sheet? Have you printed a clean built-in PLA sample or our ready-to-print **`examples/ready_to_print/00_FirstLayer_TestSquare_020mm.stl`** yet? *(Drop a close-up phone photo of the first layer anytime — Gemini will tell you instantly if your squish is dialed in!)*
+They may have no current project. Reflect their answer in a useful suggestion. If they mostly download models, show how to review a sliced preview before spending filament. If they design their own parts, offer to check how a part fits, carries load or assembles. If they're just curious, explain a technique and let them choose whether to explore it. No print is required.
 
-## Round 3 — Personalize Your Setup (Only When Ready!)
-5. **What do you want to print in the next couple of weeks?** (e.g., desk organizers, cable clips, tool holders, gifts, replacement parts?)
-6. **Ruler / calipers & extra spools:** Do you have a ruler or digital caliper, and what extra colors/plastics (PLA, PETG, TPU) are on your shelf? *(We save your measured clearance from `examples/ready_to_print/01_AD5M_FitCoupon.stl` into private `printers/my_ad5m_pro.json` so future parts fit your exact printer!)*
-7. **Optional local Wi-Fi & camera check-ins (Antigravity only):** Want Gemini to connect read-only to your 5M Pro over home Wi-Fi so it can check live temps/progress and snap a photo of the bed? *(Completely optional — USB or your FlashForge slicer works great too! Note: enabling LAN Only Mode disables Flash Maker cloud features.)*
+## 2. Give something useful back
 
----
+Summarize their goal in one sentence. Show two plausible approaches and the main trade-off. Recommend one based on what they said. Ask only what might change that choice.
 
-## Best Beginner Progression (Build Confidence Fast!)
-1. Built-in PLA sample from the 5M Pro touchscreen *(proves printer + spool work independently of your Mac!)*
-2. `examples/ready_to_print/00_FirstLayer_TestSquare_020mm.stl` *(verifies bed adhesion & clean squish)*
-3. `examples/ready_to_print/01_AD5M_FitCoupon.stl` *(1–4 raised dots = `0.15 / 0.20 / 0.25 / 0.30 mm` — tell Gemini which slot slides smoothly without wobbling!)*
-4. Small personalized single-color print (cable clip, luggage tag, or small Gridfinity-style tray)
-5. Two-color drop-in desk organizer (separate single-color plates — zero filament swaps mid-print!)
+- **Colour** — “Do the colours need to be flush on the same face? Would you rather assemble pieces or be there for a manual switch?”
+- **Finish** — “Which face will you see most? Can you show me the sliced layer where the defect starts?”
+- **Fit or strength** — “What does it mate with or carry? Which dimensions or clearances have worked for you before?” Use measurements for mating features. Mark anything inferred from a photo as an estimate.
+- **Time or material** — “What must stay unchanged? Can you share the current slice time and grams so we can compare?”
+
+## 3. Turn the choice into the next action
+
+Ask which slicer and version they actually use before giving clicks. Ask about the installed nozzle, filament and profile only when they affect the answer. For a pause, also check stock versus modified firmware and what the exported file contains. If a setting is unknown, show how to find it or ask for a cropped screenshot. Never assume their slicer, nozzle or clearances from the laptop model or a default profile.
+
+Offer the next useful deliverable, such as an annotated explanation of their preview, a dimensioned design proposal or a local file after approval. Make clear what you can actually inspect or create here. Explain one way to verify the result and invite a correction.
+
+End with a short reusable brief the owner can paste into another chat. Include confirmed choices, open questions and what the slicer still needs to show. Offer to save preferences locally only with permission. Never require a test coupon or a first-print lesson.

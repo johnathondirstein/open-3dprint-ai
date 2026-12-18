@@ -2,8 +2,8 @@
 """FlashForge Adventurer 5M Pro Starter Pack Generator (Standards-Valid 3MF + Binary STL).
 
 Builds three zero-support, glue-free starter prints sized for the 220x220 mm bed:
-  1. `01_First_Layer_Test_Square` (100x100x0.24 mm single-layer adhesion & Z-offset check)
-  2. `02_AD5M_Fit_Test_Coupon` (labelled 1/2/3/4 dot markers for 0.15/0.20/0.25/0.30 mm clearances,
+  1. `00_FirstLayer_TestSquare_020mm` (100x100x0.20 mm single-layer adhesion & Z-offset check)
+  2. `01_AD5M_FitCoupon` (labelled 1/2/3/4 dot markers for 0.15/0.20/0.25/0.30 mm clearances,
      orientation corner notch, and a generous-handle test peg)
   3. `AD5M_DropIn_Organizer` (honest 2-color drop-in desk organizer: Color A body + Color B
      stepped-lip drop-in lid + Color B seated divider — 0.00 mm vertical air gaps, zero supports!)
@@ -25,7 +25,7 @@ for _env_var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "
     os.environ.setdefault(_env_var, "1")
 try:
     os.nice(10)
-except OSError:
+except (AttributeError, OSError):  # Windows has no os.nice.
     pass
 
 import manifold3d as m3d

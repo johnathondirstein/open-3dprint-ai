@@ -1,0 +1,33 @@
+name: Windows printer tools
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Windows launcher and local simulations
+        run: python -m unittest discover -s tests -v
+      - name: Check optional CAD tools
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: uv
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\run.cmd selftest
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\run.cmd audit-3mf examples\ready_to_print
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\run.cmd demo "out\demo folder"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\run.cmd preview "out\demo folder\AD5M_DropIn_Organizer_Assembled.3mf" out\preview.png
+          if ($LASTEXITCODE -or !(Test-Path out\preview.png)) { throw "Preview failed" }

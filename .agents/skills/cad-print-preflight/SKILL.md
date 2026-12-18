@@ -1,24 +1,19 @@
 ---
 name: cad-print-preflight
-description: Older-MacBook-Air-safe, beginner-friendly 3D printing preflight, FlashForge Adventurer 5M Pro nozzle-swap & first-layer safety gates, read-only Wi-Fi/camera monitoring, and standards-compliant 3MF/STL verification.
+description: Help a FlashForge Adventurer 5M Pro owner use AI for one-nozzle designs, slicer decisions, local checks and optional read-only monitoring on a Windows ASUS Vivobook.
 ---
 
-# CAD Print Preflight Skill (FlashForge Adventurer 5M Pro — Low-CPU & Non-Techy First)
+# CAD print preflight
 
-## Guardrails (Always Enforce)
-1. **Zero silent installs & no Xcode popups:** NEVER silently install `uv`, Homebrew, Blender, Docker, FreeCAD, or compilers. Always invoke `./run.sh` (validates args first, avoids Apple's `/usr/bin/python3` Xcode stub, uses `--no-build` prebuilt wheels ONLY after explicit user consent).
-2. **Start with zero-install wins:** If local Python/uv isn't installed yet (or the MacBook Air is constrained), immediately offer the pre-built starter files in `examples/ready_to_print/` (`00_FirstLayer_TestSquare_020mm.stl` & `01_AD5M_FitCoupon.stl`) — they drag straight into **FlashPrint 5**, **Orca-FlashForge**, or **Flash Studio Desktop**.
-3. **Mandatory Nozzle-Swap & First-Layer Safety (`docs/NOZZLE_SWAP_AND_FIRST_LAYER.md`):** Before ANY print after a nozzle swap (`0.4 -> 0.6 mm`, etc.), walk through the 5-step safety ritual (power OFF, push straight up without squeezing red clips until loud click + flush latches + tug test, check rear 4-pin connector after any crash, update nozzle size on BOTH printer screen and slicer, run full Bed Leveling + Vibration + PID calibration, and inspect Layer 1).
-4. **Honest status reporting:** Clearly separate **verified** checks from **estimated / awaiting slicing / awaiting real-plastic test**.
+Follow GEMINI.md and ONBOARDING_GRILL_ME.md. The owner knows printing. Answer their question directly. When context is missing, ask up to two questions at once. Use PROMPT_FOR_GEMINI_WEB.md for practical design and troubleshooting guidance. Use actual dimensions, spool, nozzle and slicer. Never require a coupon or restart printer setup.
 
-## Workflows (Run Only What Is Needed, One Job At A Time)
-- **Detect Mac & FlashForge slicer (`< 0.1 s`, zero installs):** `./run.sh inspect-machine`
-- **Read-only Wi-Fi status & built-in camera (stdlib-only, optional):**
-  - `./run.sh printer-connect <ip> [serialNumber] [checkCode]`
-  - `./run.sh printer-status`
-  - `./run.sh camera-snap`
-  - `./run.sh printer-selftest`
-- **Stage 1 — Analytical Physics (stdlib-only):** `./run.sh solve <spec.json>`
-- **Stage 2 — Standards-Valid 3MF & Geometry Audit (optional local `uv`):** `./run.sh audit-3mf <out_dir>`
-- **Stage 3 — Streaming Fail-Closed G-Code Diagnostic (stdlib-only, experimental):** `./run.sh audit-gcode <plate.gcode> PLA`
-- **Auditor Self-Test:** `./run.sh selftest`
+Read docs/ADVENTURER_5M_GUIDE.md before giving slicer or colour-change guidance. Check which colours share a layer. Verify pause behaviour for the actual profile. For nozzle changes or faults use docs/NOZZLE_SWAP_AND_FIRST_LAYER.md. Keep hardware assumptions, model checks, sliced results and physical fit distinct.
+
+Run from the repository root on Windows. Use `./run.sh` instead of `.\run.cmd` in native Bash. Run only what's relevant. Ask before editing, downloading packages, running scripts from others or accessing the printer.
+
+- Laptop and possible slicers — `.\run.cmd inspect-machine`. If tools are missing, work from screenshots and measurements.
+- Local calculations — `.\run.cmd solve <spec.json> [printer.json]`.
+- Experimental diagnostic — `.\run.cmd audit-gcode <file.gcode> PLA <printer.json> --origin center --nozzle-mm 0.4` only for that confirmed coordinate system and nozzle. See the guide for limits.
+- Optional uv commands with permission — `.\run.cmd preview <assembled.3mf> <out.png>`, `.\run.cmd audit-3mf <folder>`, `.\run.cmd selftest`.
+- Read-only, only on request — `.\run.cmd printer-connect <ip>`, `.\run.cmd printer-status`, `.\run.cmd camera-snap`. Keep secrets out of chat and command lines. The owner can use `--prompt` locally for private entry.
+- Local simulator — `.\run.cmd printer-selftest`. A simulator pass says nothing about a real printer connection.

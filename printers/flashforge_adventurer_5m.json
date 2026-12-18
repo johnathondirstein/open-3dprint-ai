@@ -57,12 +57,11 @@
   },
   "activeNozzleMm": 0.4,
   "singleNozzleColorChange": {
-    "gcodeCommand": "M600",
-    "klipperFallback": "PAUSE",
+    "gcodeCommand": "M25",
+    "note": "Confirm the stock firmware and actual slicer preset before relying on a supervised pause.",
     "strategies": [
       "snap_together_color_split_parts",
-      "layer_height_filament_swap",
-      "face_down_1layer_inlay"
+      "supervised_m25_layer_pause_swap"
     ]
   },
   "materials": {

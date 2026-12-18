@@ -7,19 +7,21 @@ Supports:
   - Telemetry via HTTP :8898 (/detail) with strict validation & normalized fields
   - Optional TCP :8899 read-only fallback (strictly checks non-empty parsed replies)
   - Live built-in camera JPEG snapshots via HTTP :8080 (?action=snapshot or ?action=stream)
-  - Strict 0600 permissions on local credentials file (gitignored)
+  - Local settings in the Windows user profile or a gitignored file on POSIX
   - Localhost adversarial self-test (`selftest`) proving failure modes fail closed
 """
 
 from __future__ import annotations
 
 import argparse
+import getpass
 import http.server
 import json
 import os
 import re
 import socket
 import socketserver
+import sys
 import threading
 import urllib.request
 from pathlib import Path
@@ -27,11 +29,14 @@ from typing import Any
 
 try:
     os.nice(10)
-except OSError:
+except (AttributeError, OSError):  # Windows has no os.nice.
     pass
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CFG = REPO_ROOT / "my_printer_connection.json"
+CONFIG_DIR = (Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Open3DPrintAI"
+              if os.name == "nt" else REPO_ROOT)
+DEFAULT_CFG = CONFIG_DIR / "my_printer_connection.json"
+LAUNCHER = r".\run.cmd" if os.name == "nt" else "./run.sh"
 
 
 def _load_cfg(path: Path) -> dict[str, Any]:
@@ -43,7 +48,7 @@ def _load_cfg(path: Path) -> dict[str, Any]:
                     "error": "printer_not_configured",
                     "hint": (
                         "Optional setup: find your 5M Pro IP address (and Serial Number + Check Code "
-                        "under Settings -> Network) and run ./run.sh printer-connect <ip> [serial] [checkCode]"
+                        f"under Settings -> Network) and run {LAUNCHER} printer-connect <ip> (add --prompt locally for private entry)"
                     ),
                 },
                 indent=2,
@@ -136,7 +141,7 @@ def _tcp_exchange(sock: socket.socket, cmd: str, timeout: float = 2.0) -> str:
         except socket.timeout:
             break
         if not data:
-            break
+            raise RuntimeError("Printer closed the connection before replying completely")
         chunks.append(data)
         joined = b"".join(chunks)
         if b"ok\r\n" in joined or b"\nok\n" in joined or joined.rstrip().endswith(b"ok"):
@@ -248,8 +253,8 @@ def capture_camera_jpeg(ip: str, out_path: Path, port: int = 8080, timeout: floa
         "error": "camera_unavailable",
         "details": errors,
         "hint": (
-            "Toggle Camera & Video ON in the 5M Pro touchscreen settings, confirm your Mac allowed "
-            "Local Network access, and remember the built-in camera is best for spotting detachment/spaghetti "
+            "Toggle Camera & Video ON in the 5M Pro touchscreen settings, confirm your laptop and printer "
+            "are on the same home network, and remember the built-in camera is best for spotting detachment/spaghetti "
             "(use a close-up phone photo for fine first-layer diagnosis)."
         ),
     }
@@ -259,6 +264,13 @@ def cmd_connect(args: argparse.Namespace) -> int:
     ip = args.ip.strip()
     sn = (args.serial or "").strip()
     cc = (args.check_code or "").strip()
+    if getattr(args, "prompt", False):
+        if sn or cc:
+            raise SystemExit("Use --prompt without positional credentials.")
+        if not sys.stdin.isatty():
+            raise SystemExit("Enter credentials only in an interactive local terminal.")
+        sn = getpass.getpass("Printer serial number: ").strip()
+        cc = getpass.getpass("Printer check code: ").strip()
     p8898 = _tcp_port_open(ip, args.http_port)
     p8899 = _tcp_port_open(ip, args.tcp_port)
     p8080 = _tcp_port_open(ip, args.camera_port)
@@ -288,8 +300,8 @@ def cmd_connect(args: argparse.Namespace) -> int:
                     "ports": {"http_8898": p8898, "tcp_8899": p8899, "camera_8080": p8080},
                     "errors": verify_err or ["Printer did not answer on ports 8898 or 8899"],
                     "hints": [
-                        "Confirm both your Mac and 5M Pro are on the same Wi-Fi network.",
-                        "On macOS, allow Local Network access for your app if prompted.",
+                        "Confirm your laptop and 5M Pro are on the same home network.",
+                        "Check whether the app can reach the printer on your private network.",
                         "Note: Enabling LAN Only Mode on the 5M Pro disables Flash Maker cloud features.",
                         "Config was NOT saved because the printer could not be verified.",
                     ],
@@ -299,6 +311,8 @@ def cmd_connect(args: argparse.Namespace) -> int:
         )
         return 1
 
+    if verified_via != "http_8898":
+        sn = cc = ""  # TCP does not validate HTTP credentials.
     cfg = {
         "printerModel": "FlashForge Adventurer 5M Pro",
         "ip": ip,
@@ -308,11 +322,12 @@ def cmd_connect(args: argparse.Namespace) -> int:
         "tcpPort": args.tcp_port,
         "cameraPort": args.camera_port,
     }
-    args.config.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
-    try:
-        os.chmod(args.config, 0o600)
-    except OSError:
-        pass
+    args.config.parent.mkdir(parents=True, exist_ok=True)
+    with os.fdopen(os.open(args.config, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as fh:
+        if os.name == "posix":
+            os.fchmod(fh.fileno(), 0o600)
+        json.dump(cfg, fh, indent=2)
+        fh.write("\n")
 
     hints: list[str] = []
     if not p8080:
@@ -501,7 +516,7 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
         silent_blocked = False
         try:
             fetch_tcp_status("127.0.0.1", port=tcp_port)
-        except RuntimeError:
+        except (RuntimeError, ConnectionError):
             silent_blocked = True
         results.append({"name": "tcp_8899_silent_printer_fails_closed", "ok": silent_blocked})
         tcp_mode["silent"] = False
@@ -539,8 +554,9 @@ def main() -> int:
     ap.add_argument("--config", type=Path, default=DEFAULT_CFG)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p_conn = sub.add_parser("connect", help="Verify local printer reachability and save 0600 local config")
+    p_conn = sub.add_parser("connect", help="Verify local printer reachability and save local settings")
     p_conn.add_argument("ip")
+    p_conn.add_argument("--prompt", action="store_true", help="Enter credentials privately on this computer")
     p_conn.add_argument("serial", nargs="?", default="")
     p_conn.add_argument("check_code", nargs="?", default="")
     p_conn.add_argument("--http-port", type=int, default=8898)
@@ -552,7 +568,7 @@ def main() -> int:
     p_st.set_defaults(func=cmd_status)
 
     p_cam = sub.add_parser("camera", help="Grab one validated JPEG snapshot from the 5M Pro built-in camera")
-    p_cam.add_argument("--out", type=Path, default=REPO_ROOT / "out" / "ad5m_camera.jpg")
+    p_cam.add_argument("--out", type=Path, default=(CONFIG_DIR if os.name == "nt" else REPO_ROOT / "out") / "ad5m_camera.jpg")
     p_cam.set_defaults(func=cmd_camera)
 
     p_self = sub.add_parser("selftest", help="Run adversarial localhost mock verification")

@@ -3,7 +3,7 @@
   "id": "flashforge-adventurer-5m-pro",
   "name": "FlashForge Adventurer 5M Pro",
   "kinematics": "CoreXY",
-  "firmware": "Klipper (FlashForge Stock)",
+  "firmware": "FlashForge stock (confirm installed version)",
   "enclosure": "enclosed_hepa_carbon",
   "extruderCount": 1,
   "bedMm": {
@@ -22,7 +22,7 @@
   },
   "limits": {
     "maxNozzleTempC": 280,
-    "maxBedTempC": 110,
+    "maxBedTempC": 100,
     "maxTravelSpeedMmS": 600,
     "maxAccelMmS2": 20000,
     "recommendedFunctionalAccelMmS2": 8000,
@@ -63,10 +63,11 @@
       "recommendedPerimeters": 2
     }
   },
+  "profileNote": "Confirm installed nozzle and firmware. Temperatures, flow, strength and fit are planning values. Bed ceiling is conservative because manufacturer sources differ. See docs/ADVENTURER_5M_GUIDE.md.",
   "activeNozzleMm": 0.4,
   "singleNozzleColorChange": {
     "gcodeCommand": "M25",
-    "note": "FlashForge 5M stock firmware officially supports M25 pause; test on a tiny supervised print before relying on mid-print swaps. Separate color-split parts are the reliable beginner default.",
+    "note": "M25 is a documented pause. Verify the exported command and supervised resume on the installed firmware. Separate plates avoid mid-print swaps.",
     "strategies": [
       "separate_color_plates_with_joints",
       "supervised_m25_layer_pause_swap"
@@ -85,7 +86,7 @@
       "shrinkagePct": 0.20,
       "enclosureRequired": false,
       "abrasive": false,
-      "note": "Open top lid or front door + external circulation on enclosed 5M Pro to prevent PLA heat creep."
+      "note": "Check external circulation for PLA, especially with third-party sliced files."
     },
     "PETG": {
       "nozzleC": 250,

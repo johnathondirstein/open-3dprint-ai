@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """True-Color 4-View Visual Gate Renderer for 3MF Assembled Models.
 
-Uses Matplotlib (zero external installs required via `uv run --with numpy --with matplotlib`)
+Uses NumPy and Matplotlib
 to render Front 3/4, Top 3/4, Rear/Interior 3/4, and Side Silhouette contact sheet PNGs so
 you and Gemini ALWAYS visually inspect the real mesh before slicing.
 """
@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-# Older MacBook Air / low-power laptop guard: stay cool, quiet, and single-threaded.
+# Limit background CPU use while the slicer is open.
 for _env_var in (
     "OMP_NUM_THREADS",
     "OPENBLAS_NUM_THREADS",
@@ -25,13 +25,12 @@ for _env_var in (
     os.environ.setdefault(_env_var, "1")
 try:
     os.nice(10)
-except OSError:
+except (AttributeError, OSError):  # Windows has no os.nice.
     pass
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 
 NS = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
@@ -71,7 +70,7 @@ def load_3mf_colored(path: Path) -> tuple[list[dict], dict[int, np.ndarray]]:
             if len(verts) == 0 or not tris_el:
                 continue
             tris = np.array([[int(t.attrib["v1"]), int(t.attrib["v2"]), int(t.attrib["v3"])] for t in tris_el], dtype=np.int32)
-            p1 = int(tris_el[0].attrib.get("p1", "0"))
+            p1 = int(tris_el[0].attrib.get("p1", obj.attrib.get("pindex", "0")))
             parts.append({"name": obj.attrib.get("name", "part"), "p1": p1, "verts": verts, "tris": tris})
     return parts, palette
 
@@ -89,28 +88,48 @@ def _render_panel(
     light /= np.linalg.norm(light)
     all_v = np.vstack([p["verts"] for p in parts])
     ctr = 0.5 * (all_v.min(axis=0) + all_v.max(axis=0))
-    span = float(np.max(all_v.max(axis=0) - all_v.min(axis=0))) * 0.58
 
+    # Project the meshes together. A depth buffer keeps hidden parts behind the
+    # visible surface even when triangles overlap across different objects.
+    az, el = np.radians([azim, elev])
+    eye = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
+    right = np.array([-np.sin(az), np.cos(az), 0.0])
+    basis = np.stack((right, np.cross(eye, right), eye), axis=1)
+    projected = (all_v - ctr) @ basis
+    lo, hi = projected[:, :2].min(axis=0), projected[:, :2].max(axis=0)
+    width, height = 850, 540
+    scale = 0.94 * np.min(np.array([width, height]) / np.maximum(hi - lo, 1e-9))
+    projected *= scale
+    projected[:, :2] += (np.array([width, height]) - (hi + lo) * scale) / 2
+    depth = np.full((height, width), -np.inf)
+    pixels = np.full((height, width, 3), [244, 243, 240], dtype=np.uint8)
+    offset = 0
     for p in parts:
-        vs, ts = p["verts"], p["tris"]
-        if len(ts) > max_tris:
-            step = max(1, len(ts) // max_tris)
-            ts = ts[::step]
-        poly = vs[ts]
-        nrm = np.cross(poly[:, 1] - poly[:, 0], poly[:, 2] - poly[:, 0])
-        nl = np.linalg.norm(nrm, axis=1, keepdims=True)
-        nrm = np.divide(nrm, np.maximum(nl, 1e-9))
-        shade = 0.42 + 0.58 * np.clip(nrm @ light, 0.0, 1.0)
+        vs = projected[offset:offset + len(p["verts"])]
+        offset += len(vs)
         base = palette.get(p["p1"], np.array([0.7, 0.7, 0.7]))
-        cols = np.clip(base[None, :] * shade[:, None], 0.0, 1.0)
-        pc = Poly3DCollection(poly, facecolors=cols, edgecolors="none", linewidths=0.0, shade=False)
-        ax.add_collection3d(pc)
-
-    ax.set_xlim(ctr[0] - span, ctr[0] + span)
-    ax.set_ylim(ctr[1] - span, ctr[1] + span)
-    ax.set_zlim(ctr[2] - span, ctr[2] + span)
-    ax.set_box_aspect([1, 1, 1])
-    ax.view_init(elev=elev, azim=azim)
+        # Batch large meshes instead of dropping faces and creating holes.
+        for first in range(0, len(p["tris"]), max_tris):
+            poly = vs[p["tris"][first:first + max_tris]]
+            normals = np.cross(poly[:, 1] - poly[:, 0], poly[:, 2] - poly[:, 0])
+            shade = 0.52 + 0.48 * np.clip((normals @ (light @ basis)) /
+                                        np.maximum(np.linalg.norm(normals, axis=1), 1e-9), 0, 1)
+            for tri, normal, brightness in zip(poly, normals, shade):
+                if abs(normal[2]) < 1e-9:
+                    continue
+                x0, y0 = np.floor(tri[:, :2].min(axis=0)).astype(int)
+                x1, y1 = np.ceil(tri[:, :2].max(axis=0)).astype(int)
+                a, b, c = tri
+                ab, ac = b - a, c - a
+                y, x = np.ogrid[y0:y1, x0:x1]
+                u = ((x - a[0]) * ac[1] - (y - a[1]) * ac[0]) / normal[2]
+                v = ((y - a[1]) * ab[0] - (x - a[0]) * ab[1]) / normal[2]
+                z = a[2] + u * ab[2] + v * ac[2]
+                region = depth[y0:y1, x0:x1]
+                visible = (u >= -1e-8) & (v >= -1e-8) & (u + v <= 1.00000001) & (z > region)
+                region[visible] = z[visible]
+                pixels[y0:y1, x0:x1][visible] = 255 * base * brightness
+    ax.imshow(pixels, origin="lower")
     ax.set_axis_off()
     ax.set_facecolor("#F4F3F0")
     ax.set_title(title, fontsize=11, fontweight="bold", pad=6)
@@ -121,9 +140,11 @@ def main() -> int:
     ap.add_argument("--input", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--dpi", type=int, default=110, help="Output image DPI (default 110 for low CPU/RAM)")
-    ap.add_argument("--max-tris", type=int, default=1500, help="Max plotted triangles per part (default 1500)")
+    ap.add_argument("--max-tris", type=int, default=1500, help="Triangles per rendering batch (default 1500)")
     args = ap.parse_args()
 
+    if args.max_tris < 1:
+        ap.error("--max-tris must be positive")
     parts, palette = load_3mf_colored(args.input)
     if not parts:
         raise SystemExit(f"No mesh objects found in {args.input}")
@@ -136,7 +157,7 @@ def main() -> int:
         (224, "Side Silhouette", 6, -90),
     ]
     for pos, title, elev, azim in views:
-        ax = fig.add_subplot(pos, projection="3d")
+        ax = fig.add_subplot(pos)
         _render_panel(ax, parts, palette, title, elev, azim, max_tris=args.max_tris)
 
     fig.suptitle(f"Visual Preview — {args.input.name} ({len(parts)} parts)", fontsize=12, fontweight="bold", y=0.98)

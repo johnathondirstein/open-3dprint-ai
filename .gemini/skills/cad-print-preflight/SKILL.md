@@ -1,21 +1,19 @@
 ---
 name: cad-print-preflight
-description: Older-MacBook-Air-safe, beginner-friendly 3D printing preflight, FlashForge Adventurer 5M Pro nozzle-swap & first-layer safety gates, read-only Wi-Fi/camera monitoring, and standards-compliant 3MF/STL verification.
+description: Help a FlashForge Adventurer 5M Pro owner use AI for one-nozzle designs, slicer decisions, local checks and optional read-only monitoring on a Windows ASUS Vivobook.
 ---
 
-# CAD Print Preflight Skill (FlashForge Adventurer 5M Pro — Low-CPU & Non-Techy First)
+# CAD print preflight
 
-*(Mirrored from `.agents/skills/cad-print-preflight/SKILL.md` for Gemini CLI compatibility.)*
+Follow GEMINI.md and ONBOARDING_GRILL_ME.md. The owner knows printing. Answer their question directly. When context is missing, ask up to two questions at once. Use PROMPT_FOR_GEMINI_WEB.md for practical design and troubleshooting guidance. Use actual dimensions, spool, nozzle and slicer. Never require a coupon or restart printer setup.
 
-## Guardrails (Always Enforce)
-1. **Zero silent installs & no Xcode popups:** NEVER silently install `uv`, Homebrew, Blender, Docker, FreeCAD, or compilers. Always invoke `./run.sh` (validates args first, avoids Apple's `/usr/bin/python3` Xcode stub, uses `--no-build` prebuilt wheels ONLY after explicit user consent).
-2. **Start with zero-install wins:** Offer the pre-built starter files in `examples/ready_to_print/` (`00_FirstLayer_TestSquare_020mm.stl` & `01_AD5M_FitCoupon.stl`) before installing anything locally.
-3. **Mandatory Nozzle-Swap & First-Layer Safety (`docs/NOZZLE_SWAP_AND_FIRST_LAYER.md`):** Walk through the 5-step nozzle-swap ritual after every nozzle change and require a Layer 1 check before walking away.
-4. **Honest status reporting:** Separate verified geometry checks from estimated slicer values and real-plastic fit tests.
+Read docs/ADVENTURER_5M_GUIDE.md before giving slicer or colour-change guidance. Check which colours share a layer. Verify pause behaviour for the actual profile. For nozzle changes or faults use docs/NOZZLE_SWAP_AND_FIRST_LAYER.md. Keep hardware assumptions, model checks, sliced results and physical fit distinct.
 
-## Workflows
-- `./run.sh inspect-machine`
-- `./run.sh printer-connect <ip> [serialNumber] [checkCode]` · `./run.sh printer-status` · `./run.sh camera-snap` · `./run.sh printer-selftest`
-- `./run.sh solve <spec.json>` (stdlib-only)
-- `./run.sh audit-gcode <plate.gcode> PLA` (stdlib-only, experimental diagnostic)
-- `./run.sh audit-3mf <out_dir>` · `./run.sh selftest` (optional local `uv`, `--no-build`)
+Run from the repository root on Windows. Use `./run.sh` instead of `.\run.cmd` in native Bash. Run only what's relevant. Ask before editing, downloading packages, running scripts from others or accessing the printer.
+
+- Laptop and possible slicers — `.\run.cmd inspect-machine`. If tools are missing, work from screenshots and measurements.
+- Local calculations — `.\run.cmd solve <spec.json> [printer.json]`.
+- Experimental diagnostic — `.\run.cmd audit-gcode <file.gcode> PLA <printer.json> --origin center --nozzle-mm 0.4` only for that confirmed coordinate system and nozzle. See the guide for limits.
+- Optional uv commands with permission — `.\run.cmd preview <assembled.3mf> <out.png>`, `.\run.cmd audit-3mf <folder>`, `.\run.cmd selftest`.
+- Read-only, only on request — `.\run.cmd printer-connect <ip>`, `.\run.cmd printer-status`, `.\run.cmd camera-snap`. Keep secrets out of chat and command lines. The owner can use `--prompt` locally for private entry.
+- Local simulator — `.\run.cmd printer-selftest`. A simulator pass says nothing about a real printer connection.

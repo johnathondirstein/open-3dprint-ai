@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Featherweight, zero-surprise helper for older MacBook Airs & FlashForge Adventurer 5M Pro.
+# Featherweight, zero-surprise helper for Bash users with a FlashForge Adventurer 5M Pro.
 # - NEVER silently installs software (no hidden curl | sh, no Xcode popup!)
 # - Validates commands & arguments BEFORE touching Python or uv
 # - Uses prebuilt wheels only (--no-build) when optional local CAD tools are requested
@@ -20,12 +20,12 @@ usage() {
   cat <<'EOF'
 Usage:
   ./run.sh inspect-machine
-  ./run.sh printer-connect <ip> [serialNumber] [checkCode]
+  ./run.sh printer-connect <ip> [--prompt]
   ./run.sh printer-status
   ./run.sh camera-snap [out.jpg]
   ./run.sh printer-selftest
   ./run.sh solve <spec.json> [printer.json]
-  ./run.sh audit-gcode <plate.gcode> [material] [printer.json]
+  ./run.sh audit-gcode <plate.gcode> [material] [printer.json] [--origin center|corner] [--nozzle-mm mm]
   ./run.sh audit-3mf <out_dir> [printer.json]
   ./run.sh preview <assembled.3mf> <out.png>
   ./run.sh demo [out_dir]
@@ -72,7 +72,7 @@ require_arg() {
 require_real_python() {
   local py
   if ! py="$(find_real_python3)"; then
-    echo "No local Python 3 runtime is installed yet (skipped Apple's Xcode stub to avoid popups)." >&2
+    echo "No usable local Python 3 runtime was found." >&2
     echo "No problem: you can use the ready-to-print STL/3MF files in examples/ready_to_print/ or ask Gemini to help with zero local installs." >&2
     exit 1
   fi
@@ -196,10 +196,10 @@ EOF
     MAT="${2:-PLA}"
     PRINTER="${3:-$PRINTER_DEFAULT}"
     if PY="$(find_real_python3)"; then
-      exec nice -n 10 "$PY" "$SCRIPT_DIR/tools/cad_preflight.py" audit-gcode --gcode "$GCODE" --material "$MAT" --printer "$PRINTER"
+      exec nice -n 10 "$PY" "$SCRIPT_DIR/tools/cad_preflight.py" audit-gcode --gcode "$GCODE" --material "$MAT" --printer "$PRINTER" "${@:4}"
     fi
     require_uv
-    exec nice -n 10 uv run --quiet --no-build --python 3.12 python "$SCRIPT_DIR/tools/cad_preflight.py" audit-gcode --gcode "$GCODE" --material "$MAT" --printer "$PRINTER"
+    exec nice -n 10 uv run --quiet --no-build --python 3.12 python "$SCRIPT_DIR/tools/cad_preflight.py" audit-gcode --gcode "$GCODE" --material "$MAT" --printer "$PRINTER" "${@:4}"
     ;;
 
   audit-3mf)
@@ -224,7 +224,7 @@ EOF
     require_uv
     nice -n 10 uv run --quiet --no-build --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/examples/ad5m_fit_coupon_and_snap_box.py" --out "$OUT_DIR"
     nice -n 10 uv run --quiet --no-build --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/tools/cad_preflight.py" audit-3mf --project-dir "$OUT_DIR" --printer "$PRINTER_DEFAULT"
-    echo "DEMO_COMPLETE: Open $OUT_DIR/00_AD5M_FitCoupon.stl (or .3mf) in FlashPrint 5 / Flash Studio Desktop!"
+    echo "DEMO_COMPLETE: Review $OUT_DIR/AD5M_DropIn_Organizer_Assembled.3mf before slicing the individual plates."
     ;;
 
   selftest)

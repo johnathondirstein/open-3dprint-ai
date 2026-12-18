@@ -3,7 +3,7 @@
 
 - `solve` and `audit-gcode` use Python's standard library ONLY (zero installs, <0.05s).
 - `audit-3mf` and `selftest` use lightweight `numpy` + `manifold3d` prebuilt wheels.
-- Enforces single-threaded BLAS/OpenMP defaults and low OS priority (`os.nice(10)`).
+- Enforces single-threaded BLAS/OpenMP defaults and lowers priority where supported.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ for _env_var in (
     os.environ.setdefault(_env_var, "1")
 try:
     os.nice(10)
-except OSError:
+except (AttributeError, OSError):  # Windows has no os.nice.
     pass
 
 NS_3MF = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
@@ -51,6 +51,16 @@ MATERIAL_ALIASES = {
 
 def _load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _load_printer(path: Path) -> dict[str, Any]:
+    profile = _load_json(path)
+    # Accept a clearances-only local file without losing the base printer limits.
+    if path.name == "my_ad5m_pro.json" and set(profile) == {"clearancesMm"}:
+        base = _load_json(Path(__file__).resolve().parents[1] / "printers/flashforge_adventurer_5m_pro.json")
+        base["clearancesMm"].update(profile["clearancesMm"])
+        return base
+    return profile
 
 
 def _resolve_material(printer: dict[str, Any], raw_name: str) -> tuple[str, dict[str, Any]]:
@@ -139,7 +149,7 @@ def solve_flow(item: dict[str, Any], printer: dict[str, Any], mat: dict[str, Any
     name = item["name"]
     active_key = str(printer["activeNozzleMm"])
     req_key = str(item.get("nozzleMm", active_key))
-    swap_confirmed = bool(item.get("nozzleSwapConfirmed", False))
+    swap_confirmed = item.get("nozzleSwapConfirmed") is True
     nozzle_matches_installed = (req_key == active_key) or swap_confirmed
 
     w_mm = float(item["lineWidthMm"])
@@ -216,7 +226,7 @@ def solve_spool_budget(item: dict[str, Any], printer: dict[str, Any]) -> dict[st
 
 def run_solve(spec_path: Path, printer_path: Path) -> dict[str, Any]:
     spec = _load_json(spec_path)
-    printer = _load_json(printer_path)
+    printer = _load_printer(printer_path)
     results: list[dict[str, Any]] = []
 
     for b in spec.get("beams", []):
@@ -473,7 +483,7 @@ def run_audit_3mf(
     max_overhang_deg: float = 45.0,
 ) -> dict[str, Any]:
     _, m3d = _import_mesh_libs()
-    printer = _load_json(printer_path)
+    printer = _load_printer(printer_path)
     sb = printer["safeBoundsMm"]
     contract_path = project_dir / "contract.json"
     contract = _load_json(contract_path) if contract_path.exists() else {}
@@ -565,14 +575,23 @@ def run_audit_3mf(
 # Stage 3: Streaming Fail-Closed Post-Slice G-Code Diagnostic (Stdlib Only)
 # ---------------------------------------------------------------------------
 
-def run_audit_gcode(gcode_path: Path, printer_path: Path, material: str, nozzle_mm: float | None = None) -> dict[str, Any]:
+def run_audit_gcode(gcode_path: Path, printer_path: Path, material: str, nozzle_mm: float | None = None,
+                    origin: str = "corner") -> dict[str, Any]:
     """Streaming, fail-closed G-code diagnostic (zero external packages, low RAM)."""
-    printer = _load_json(printer_path)
+    printer = _load_printer(printer_path)
     mat_key, mat = _resolve_material(printer, material)
     n_key = str(nozzle_mm if nozzle_mm is not None else printer["activeNozzleMm"])
+    if n_key not in printer["nozzles"] or origin not in ("corner", "center"):
+        return {"stage": "audit-gcode", "ok": False, "error": "Unsupported nozzle or coordinate origin"}
     n_info = printer["nozzles"][n_key]
+    nozzle_headers: set[str] = set()
+    material_headers: set[str] = set()
     half_bead = float(n_info["lineWidthMm"]) * 0.5
-    sb = printer["safeBoundsMm"]
+    sb = dict(printer["safeBoundsMm"])
+    if origin == "center":
+        for axis in ("X", "Y"):
+            for edge in ("min", "max"):
+                sb[edge + axis] -= printer["bedMm"][axis.lower()] / 2
     lim = printer["limits"]
 
     min_x, max_x = math.inf, -math.inf
@@ -586,7 +605,7 @@ def run_audit_gcode(gcode_path: Path, printer_path: Path, material: str, nozzle_
     support_hits = 0
     prime_tower_hits = 0
     unsupported_motion: list[str] = []
-    pause_cmds = {"M25": 0, "M600": 0, "PAUSE": 0}
+    pause_cmds = {"M25": 0, "M600": 0, "PAUSE": 0, "M0": 0}
     total_e_mm = 0.0
 
     with gcode_path.open("r", encoding="utf-8", errors="replace") as fh:
@@ -596,6 +615,11 @@ def run_audit_gcode(gcode_path: Path, printer_path: Path, material: str, nozzle_
                 continue
             if ln.startswith(";"):
                 low = ln.lower()
+                key, _, value = low[1:].partition("=")
+                if key.strip() == "nozzle_diameter":
+                    nozzle_headers.add(value.strip())
+                if key.strip() == "filament_type":
+                    material_headers.add(value.strip().upper())
                 if ("type:support" in low) or ("feature: support" in low) or ("type: support" in low):
                     support_hits += 1
                 if ("prime tower" in low) or ("wipe tower" in low):
@@ -699,7 +723,15 @@ def run_audit_gcode(gcode_path: Path, printer_path: Path, material: str, nozzle_
     flow_ok = has_deposition and (q_cap > 0.0) and (peak_flow <= q_cap * 1.05)
     speed_accel_ok = (peak_speed_mms <= lim["maxTravelSpeedMmS"]) and (max_accel <= lim["maxAccelMmS2"])
 
+    # Missing metadata stays visible. Conflicting or multi-value headers need review.
+    nozzle_ok = all(re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", v) and float(v) == float(n_key) for v in nozzle_headers)
+    material_ok = all(MATERIAL_ALIASES.get(v, v.replace("-", "_").replace(" ", "_")) == mat_key for v in material_headers)
+    expected_pause = printer.get("singleNozzleColorChange", {}).get("gcodeCommand")
     checks = [
+        {"check": "no_conflicting_profile_headers", "passed": nozzle_ok and material_ok,
+         "nozzleHeaders": sorted(nozzle_headers), "materialHeaders": sorted(material_headers)},
+        {"check": "pause_commands", "passed": all(not count or cmd == expected_pause for cmd, count in pause_cmds.items()),
+         "expected": expected_pause},
         {"check": "non_empty_deposition", "passed": has_deposition, "depositionMoves": deposition_moves},
         {"check": "supported_motion_semantics", "passed": len(unsupported_motion) == 0, "issues": unsupported_motion},
         {
@@ -716,7 +748,8 @@ def run_audit_gcode(gcode_path: Path, printer_path: Path, material: str, nozzle_
     ]
     return {
         "stage": "audit-gcode",
-        "diagnosticNote": "Experimental G-code check — always verify final preview inside FlashPrint 5 / Flash Studio Desktop.",
+        "origin": origin,
+        "diagnosticNote": "Includes purge lines. Check origin, missing headers, installed nozzle, spool temperatures and final layers in your slicer. Machine limits do not validate material settings.",
         "gcode": gcode_path.name,
         "printer": printer["name"],
         "material": mat_key,
@@ -777,7 +810,7 @@ def run_selftest() -> dict[str, Any]:
     rec("spool_retry_inclusive_passes", sp_ok["passed"])
     rec("spool_retry_over_880g_blocked", not sp_bad["passed"])
 
-    # 6. Overhang check catches both 90 deg ledge AND tilted wedge touching bed at 1 vertex
+    # 6. Overhang check catches a 90 degree ledge
     ledge = m3d.Manifold.cube([20, 20, 10]) + m3d.Manifold.cube([40, 20, 5]).translate([0, 0, 10])
     lm = ledge.to_mesh()
     nb, ma = count_bad_overhangs(np.array(lm.vert_properties, dtype=np.float64), np.array(lm.tri_verts, dtype=np.uint32))
@@ -868,6 +901,7 @@ def main() -> int:
     p_gc.add_argument("--gcode", type=Path, required=True)
     p_gc.add_argument("--printer", type=Path, required=True)
     p_gc.add_argument("--material", type=str, default="PLA")
+    p_gc.add_argument("--origin", choices=("corner", "center"), default="corner")
     p_gc.add_argument("--nozzle-mm", type=float, default=None)
 
     sub.add_parser("selftest", help="Adversarial mutation test suite")
@@ -878,7 +912,7 @@ def main() -> int:
     elif args.cmd == "audit-3mf":
         out = run_audit_3mf(args.project_dir, args.printer, args.brim_mm, args.max_overhang_deg)
     elif args.cmd == "audit-gcode":
-        out = run_audit_gcode(args.gcode, args.printer, args.material, args.nozzle_mm)
+        out = run_audit_gcode(args.gcode, args.printer, args.material, args.nozzle_mm, origin=args.origin)
     else:
         out = run_selftest()
 
