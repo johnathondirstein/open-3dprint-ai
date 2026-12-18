@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "generic-single-nozzle",
+  "name": "Generic Single-Nozzle FDM Printer (220x220x220 Template)",
+  "kinematics": "CoreXY_or_Cartesian",
+  "firmware": "Klipper_or_Marlin",
+  "enclosure": "open",
+  "extruderCount": 1,
+  "bedMm": { "x": 220.0, "y": 220.0, "z": 220.0 },
+  "safeMarginMm": 5.0,
+  "safeBoundsMm": { "minX": 5.0, "maxX": 215.0, "minY": 5.0, "maxY": 215.0, "minZ": 0.0, "maxZ": 215.0 },
+  "limits": {
+    "maxNozzleTempC": 260,
+    "maxBedTempC": 100,
+    "maxTravelSpeedMmS": 300,
+    "maxAccelMmS2": 10000,
+    "recommendedFunctionalAccelMmS2": 5000,
+    "recommendedOuterWallAccelMmS2": 3000,
+    "hotendPeakFlowMm3S": 18.0
+  },
+  "nozzles": {
+    "0.4": { "material": "brass", "abrasiveSafe": false, "lineWidthMm": 0.42, "layerHeightMm": 0.20, "minWallMm": 0.45, "recommendedPerimeters": 3 },
+    "0.6": { "material": "hardened_steel", "abrasiveSafe": true, "lineWidthMm": 0.62, "layerHeightMm": 0.24, "minWallMm": 0.65, "recommendedPerimeters": 2 }
+  },
+  "activeNozzleMm": 0.4,
+  "singleNozzleColorChange": {
+    "gcodeCommand": "M600",
+    "klipperFallback": "PAUSE",
+    "strategies": ["snap_together_color_split_parts", "layer_height_filament_swap"]
+  },
+  "materials": {
+    "PLA": { "nozzleC": 210, "bedC": 60, "densityGCm3": 1.24, "youngsModulusMpa": 3200, "yieldStressMpa": 45, "safeFlexureStrainPct": 1.2, "qualifiedFlowMm3S": { "0.4": 15.0, "0.6": 18.0 }, "shrinkagePct": 0.20, "enclosureRequired": false, "abrasive": false },
+    "PETG": { "nozzleC": 245, "bedC": 75, "densityGCm3": 1.27, "youngsModulusMpa": 2100, "yieldStressMpa": 42, "safeFlexureStrainPct": 2.0, "qualifiedFlowMm3S": { "0.4": 10.0, "0.6": 12.5 }, "shrinkagePct": 0.30, "enclosureRequired": false, "abrasive": false }
+  },
+  "clearancesMm": { "samePolymerSliding": 0.25, "crossPolymerSliding": 0.30, "pressFit": 0.12, "tpuMate": 0.35, "elephantFootChamfer": 0.40 },
+  "spoolCapGrams": 880.0
+}

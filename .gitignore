@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+out/
+dist/
+*.gcode
+*.3mf
+*.stl
+*.png
+!docs/images/*.png

@@ -1,0 +1,71 @@
+{
+  "project": "ad5m-glue-free-snap-desk-box",
+  "beams": [
+    {
+      "name": "Lid_Span_Rib",
+      "material": "PLA",
+      "loadN": 20.0,
+      "spanMm": 120.0,
+      "widthMm": 2.4,
+      "depthMm": 14.0,
+      "support": "simply_supported",
+      "maxDeflectionRatio": 250.0,
+      "minSafetyFactor": 2.5,
+      "jointSlopMm": 0.0
+    }
+  ],
+  "snaps": [
+    {
+      "name": "Lid_Snap_Clip_PETG",
+      "material": "PETG",
+      "thicknessMm": 1.6,
+      "lengthMm": 18.0,
+      "deflectionMm": 1.1,
+      "printOrientation": "XY_FLAT"
+    }
+  ],
+  "flows": [
+    {
+      "name": "AD5M_04_PLA_OuterWall",
+      "material": "PLA",
+      "nozzleMm": 0.4,
+      "lineWidthMm": 0.42,
+      "layerHeightMm": 0.20,
+      "speedMmS": 110.0,
+      "arachneMaxWidthFactor": 1.35
+    },
+    {
+      "name": "AD5M_04_PETG_SnapClip",
+      "material": "PETG",
+      "nozzleMm": 0.4,
+      "lineWidthMm": 0.42,
+      "layerHeightMm": 0.20,
+      "speedMmS": 75.0,
+      "arachneMaxWidthFactor": 1.35
+    }
+  ],
+  "stability": [
+    {
+      "name": "Desk_Box_TipCheck",
+      "massKg": 0.25,
+      "baseRadiusMm": 45.0,
+      "sidePushN": 1.0,
+      "pushHeightMm": 65.0,
+      "minSafetyFactor": 1.5
+    }
+  ],
+  "spools": [
+    {
+      "name": "PLA_ColorA_Body",
+      "productionPlatesG": [58.0],
+      "couponPlatesG": [14.0],
+      "availableSpoolG": 1000.0
+    },
+    {
+      "name": "PETG_ColorB_TrimLid",
+      "productionPlatesG": [32.0],
+      "couponPlatesG": [6.0],
+      "availableSpoolG": 1000.0
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "id": "flashforge-adventurer-5m",
+  "name": "FlashForge Adventurer 5M",
+  "kinematics": "CoreXY",
+  "firmware": "Klipper",
+  "enclosure": "open",
+  "extruderCount": 1,
+  "bedMm": {
+    "x": 220.0,
+    "y": 220.0,
+    "z": 220.0
+  },
+  "safeMarginMm": 5.0,
+  "safeBoundsMm": {
+    "minX": 5.0,
+    "maxX": 215.0,
+    "minY": 5.0,
+    "maxY": 215.0,
+    "minZ": 0.0,
+    "maxZ": 218.0
+  },
+  "limits": {
+    "maxNozzleTempC": 280,
+    "maxBedTempC": 110,
+    "maxTravelSpeedMmS": 600,
+    "maxAccelMmS2": 20000,
+    "recommendedFunctionalAccelMmS2": 8000,
+    "recommendedOuterWallAccelMmS2": 4500,
+    "hotendPeakFlowMm3S": 32.0
+  },
+  "nozzles": {
+    "0.4": {
+      "material": "brass_or_stainless",
+      "abrasiveSafe": false,
+      "lineWidthMm": 0.42,
+      "layerHeightMm": 0.20,
+      "minWallMm": 0.45,
+      "recommendedPerimeters": 3
+    },
+    "0.6": {
+      "material": "hardened_steel",
+      "abrasiveSafe": true,
+      "lineWidthMm": 0.62,
+      "layerHeightMm": 0.24,
+      "minWallMm": 0.65,
+      "recommendedPerimeters": 2
+    },
+    "0.8": {
+      "material": "hardened_steel",
+      "abrasiveSafe": true,
+      "lineWidthMm": 0.84,
+      "layerHeightMm": 0.32,
+      "minWallMm": 0.88,
+      "recommendedPerimeters": 2
+    }
+  },
+  "activeNozzleMm": 0.4,
+  "singleNozzleColorChange": {
+    "gcodeCommand": "M600",
+    "klipperFallback": "PAUSE",
+    "strategies": [
+      "snap_together_color_split_parts",
+      "layer_height_filament_swap",
+      "face_down_1layer_inlay"
+    ]
+  },
+  "materials": {
+    "PLA": {
+      "nozzleC": 215,
+      "bedC": 60,
+      "densityGCm3": 1.24,
+      "youngsModulusMpa": 3200,
+      "yieldStressMpa": 45,
+      "safeFlexureStrainPct": 1.2,
+      "qualifiedFlowMm3S": { "0.4": 18.0, "0.6": 22.0 },
+      "shrinkagePct": 0.20,
+      "enclosureRequired": false,
+      "abrasive": false
+    },
+    "PETG": {
+      "nozzleC": 250,
+      "bedC": 75,
+      "densityGCm3": 1.27,
+      "youngsModulusMpa": 2100,
+      "yieldStressMpa": 42,
+      "safeFlexureStrainPct": 2.0,
+      "qualifiedFlowMm3S": { "0.4": 12.0, "0.6": 14.5 },
+      "shrinkagePct": 0.30,
+      "enclosureRequired": false,
+      "abrasive": false
+    },
+    "TPU_95A": {
+      "nozzleC": 230,
+      "bedC": 45,
+      "densityGCm3": 1.21,
+      "youngsModulusMpa": 45,
+      "yieldStressMpa": 25,
+      "safeFlexureStrainPct": 15.0,
+      "qualifiedFlowMm3S": { "0.4": 4.0, "0.6": 5.5 },
+      "shrinkagePct": 0.40,
+      "enclosureRequired": false,
+      "abrasive": false
+    },
+    "PETG_CF": {
+      "nozzleC": 255,
+      "bedC": 78,
+      "densityGCm3": 1.30,
+      "youngsModulusMpa": 4500,
+      "yieldStressMpa": 55,
+      "safeFlexureStrainPct": 0.9,
+      "qualifiedFlowMm3S": { "0.4": 0.0, "0.6": 13.5 },
+      "shrinkagePct": 0.15,
+      "enclosureRequired": false,
+      "abrasive": true,
+      "note": "Requires 0.6mm or 0.8mm hardened steel quick-swap nozzle. Dry 65C for 6h before printing."
+    }
+  },
+  "clearancesMm": {
+    "samePolymerSliding": 0.25,
+    "crossPolymerSliding": 0.30,
+    "pressFit": 0.12,
+    "tpuMate": 0.35,
+    "elephantFootChamfer": 0.40
+  },
+  "spoolCapGrams": 880.0
+}
