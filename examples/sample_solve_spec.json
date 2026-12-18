@@ -1,41 +1,31 @@
 {
-  "project": "ad5m-glue-free-snap-desk-box",
+  "project": "ad5m-starter-dropin-organizer",
   "beams": [
     {
-      "name": "Lid_Span_Rib",
+      "name": "Organizer_Lid_Span_80mm",
       "material": "PLA",
-      "loadN": 20.0,
-      "spanMm": 120.0,
-      "widthMm": 2.4,
-      "depthMm": 14.0,
+      "loadN": 10.0,
+      "spanMm": 80.0,
+      "widthMm": 120.0,
+      "depthMm": 3.6,
       "support": "simply_supported",
       "maxDeflectionRatio": 250.0,
       "minSafetyFactor": 2.5,
       "jointSlopMm": 0.0
     }
   ],
-  "snaps": [
-    {
-      "name": "Lid_Snap_Clip_PETG",
-      "material": "PETG",
-      "thicknessMm": 1.6,
-      "lengthMm": 18.0,
-      "deflectionMm": 1.1,
-      "printOrientation": "XY_FLAT"
-    }
-  ],
   "flows": [
     {
-      "name": "AD5M_04_PLA_OuterWall",
+      "name": "AD5M_Pro_04_PLA_OuterWall",
       "material": "PLA",
       "nozzleMm": 0.4,
       "lineWidthMm": 0.42,
       "layerHeightMm": 0.20,
-      "speedMmS": 110.0,
+      "speedMmS": 100.0,
       "arachneMaxWidthFactor": 1.35
     },
     {
-      "name": "AD5M_04_PETG_SnapClip",
+      "name": "AD5M_Pro_04_PETG_Accent",
       "material": "PETG",
       "nozzleMm": 0.4,
       "lineWidthMm": 0.42,
@@ -46,24 +36,24 @@
   ],
   "stability": [
     {
-      "name": "Desk_Box_TipCheck",
-      "massKg": 0.25,
-      "baseRadiusMm": 45.0,
-      "sidePushN": 1.0,
-      "pushHeightMm": 65.0,
-      "minSafetyFactor": 1.5
+      "name": "Organizer_TipCheck",
+      "totalMassKg": 0.14,
+      "supportRadiusMm": 40.0,
+      "lateralForceN": 0.6,
+      "forceHeightMm": 46.0,
+      "minTipSafetyFactor": 1.5
     }
   ],
   "spools": [
     {
-      "name": "PLA_ColorA_Body",
-      "productionPlatesG": [58.0],
+      "spoolId": "PLA_ColorA_Body",
+      "productionPlatesG": [84.0],
       "couponPlatesG": [14.0],
       "availableSpoolG": 1000.0
     },
     {
-      "name": "PETG_ColorB_TrimLid",
-      "productionPlatesG": [32.0],
+      "spoolId": "PLA_ColorB_Lid_Divider",
+      "productionPlatesG": [53.2],
       "couponPlatesG": [6.0],
       "availableSpoolG": 1000.0
     }

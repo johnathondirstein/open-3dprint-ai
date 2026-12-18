@@ -1,11 +1,11 @@
 __pycache__/
 *.pyc
 .venv/
-.DS_Store
 out/
-dist/
 *.gcode
-*.3mf
-*.stl
-*.png
-!docs/images/*.png
+.DS_Store
+my_printer_connection.json
+my_filament_shelf.json
+my_goldmines_and_notes.md
+my_build_preferences.md
+printers/my_*.json

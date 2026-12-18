@@ -1,35 +1,27 @@
-# First-Run Onboarding Interview ("Grill Me") — Personalize Your FlashForge Adventurer 5M Pro AI
+# First-Run Onboarding Interview ("Grill Me") — 3 Fast Rounds to Your First Great Print
 
-Paste **"Run the ONBOARDING_GRILL_ME interview and customize my FlashForge Adventurer 5M Pro setup"** the first time you link Google Gemini to this repo. Gemini will ask these **10 empirical questions** (one short group at a time), then automatically generate your personalized `printers/my_ad5m_pro.json`, `my_filament_shelf.json`, and `my_build_preferences.md` so every future build fits *your* exact machine, filaments, and taste on print #1.
-
----
-
-## The 10 High-Leverage Grill-Me Questions
-
-### Hardware & Physical Calibration
-1. **Nozzles on hand:** Are you running only the stock **`0.4 mm` stainless nozzle**, or do you also own FlashForge's quick-swap **`0.6 mm` / `0.8 mm` hardened-steel nozzles** (which unlock `PETG-CF`/`PLA-CF` and cut functional print times by ~40%)?
-2. **Enclosure & Filtration habits:** On your **Adventurer 5M Pro**, do you print PLA with the top lid/door slightly cracked (prevents heat creep on long prints) and keep it sealed with HEPA + carbon running for **ASA/ABS**? Any build-plate upgrades beyond the stock textured PEI sheet (smooth PEI, cryogrip)?
-3. **Filament drying setup:** Do you own an active filament dryer (e.g., Space Pi / Sunlu / food dehydrator) or airtight dryboxes with desiccant? *(Determines whether Gemini can safely spec hygroscopic PETG, TPU 95A, or PETG-CF without stringing/brittle layer failures.)*
-4. **Measurement tools:** Do you have a digital caliper (`0.01 mm` resolution)? *(If yes, Gemini enforces caliper-verified mating dimensions; if no, Gemini designs forgiving slotted/adjustable mounts and starts with a printable gauge.)*
-
-### Filament Inventory & Slicer Workflow
-5. **Exact spools on your shelf right now:** List the brands, polymer types (PLA, Matte PLA, PETG, TPU 95A, ASA, PETG-CF), colors, and approximate remaining grams you actually own. *(Prevents Gemini from designing parts in filaments you don't have or exceeding `<= 880 g` retry-inclusive per 1 kg spool!)*
-6. **FlashForge slicer & printer transfer:** Are you using **Orca-FlashForge**, **FlashPrint 5**, or standard **OrcaSlicer** on your Mac, and sending prints over **Wi-Fi** or **USB stick**? *(Gemini will match its exact button/menu directions to the slicer you already use!)*
-7. **Single-nozzle multi-color preference:** When a project looks better in 2+ colors, which strategy do you prefer?
-   - *(a) Separate snap-together color plates (zero filament swaps mid-print, zero waste — recommended)*
-   - *(b) Layer-height `M600`/`PAUSE` filament swaps (great for raised text, logos, trim bands)*
-   - *(c) Pure single-color functional prints (fastest)*
-
-### Design Taste, CAD Tools & Build Goals
-8. **What do you actually want to build in the next 30 days?** (e.g., workshop/garage tool mounts, desk/gaming organizers, smart-home/ESP32 enclosures, pet/home furniture, replacement broken household parts, gifts/props?) *(Lets Gemini preload the right load cases, safety factors, and aesthetic laws.)*
-9. **Assembly & hardware philosophy:** Do you want **100% glue-free, hardware-free snap-together prints**, or do you stock common hardware (M3/M4 heat-set inserts, screws, `6×2 mm` / `8×3 mm` neodymium magnets, 608 bearings) that Gemini should design pockets for?
-10. **How technical do you want the workflow?**
-    - **Browser-only (Gemini Web Gem):** Gemini outputs ready-to-slice parametric OpenSCAD / Python + exact OrcaSlicer settings.
-    - **Full terminal superpowers (Antigravity / Gemini CLI + `uv`):** Gemini automatically runs `tools/cad_preflight.py` physics, 3MF overhang/collision/SE(3) proofs, 4-view visual inspection, and G-code X-rays before handing you `.3mf` plates.
+Paste **"Help me set up my FlashForge Adventurer 5M Pro — grill me 2 questions at a time"** in **Antigravity** (or Gemini Web). Gemini starts with getting a clean first layer *before* worrying about advanced materials, CAD installs, or Wi-Fi.
 
 ---
 
-## What Gemini Outputs After Your Answers
-1. **`printers/my_ad5m_pro.json`** — Cloned from `printers/flashforge_adventurer_5m_pro.json` with your exact active nozzle, calibrated clearance from the 12-minute Fit Coupon, and preferred speeds/accels.
-2. **`my_filament_shelf.json`** — Your live spool inventory so every build respects your real polymers, colors, and `<= 880 g` retry-inclusive spool caps.
-3. **Personalized `GEMINI.md` preferences block** — Locks in your aesthetic style, fastener stock (or zero-hardware rule), and multi-color workflow so you never repeat yourself.
+## Round 1 — Get Printing (Zero Installs Needed!)
+1. **Where are you starting from?** Is your **Adventurer 5M Pro** brand new (confirm the 4 bottom platform shipping screws are out!), already printing cleanly, or recovering from a recent nozzle swap / print hiccup?
+2. **What filament is loaded & which FlashForge app do you open on your Mac?** (e.g., standard PLA on the spool; **FlashPrint 5**, **Orca-FlashForge**, or **Flash Studio Desktop** — we keep whichever slicer you already know!).
+
+## Round 2 — Nozzle Safety & First-Layer Check
+3. **Which nozzle is physically clicked in right now (`0.4 mm` stock or `0.6 mm` hardened steel)?** *(If you recently swapped nozzles, Gemini will walk you through the 60-second **Nozzle-Swap Safety Check** in `docs/NOZZLE_SWAP_AND_FIRST_LAYER.md` — flush red latches, rear 4-pin check, matching touchscreen + slicer size, and full Bed Leveling + PID calibration!)*
+4. **Build plate & Layer 1 sanity check:** Are you using the stock textured PEI sheet? Have you printed a clean built-in PLA sample or our ready-to-print **`examples/ready_to_print/00_FirstLayer_TestSquare_020mm.stl`** yet? *(Drop a close-up phone photo of the first layer anytime — Gemini will tell you instantly if your squish is dialed in!)*
+
+## Round 3 — Personalize Your Setup (Only When Ready!)
+5. **What do you want to print in the next couple of weeks?** (e.g., desk organizers, cable clips, tool holders, gifts, replacement parts?)
+6. **Ruler / calipers & extra spools:** Do you have a ruler or digital caliper, and what extra colors/plastics (PLA, PETG, TPU) are on your shelf? *(We save your measured clearance from `examples/ready_to_print/01_AD5M_FitCoupon.stl` into private `printers/my_ad5m_pro.json` so future parts fit your exact printer!)*
+7. **Optional local Wi-Fi & camera check-ins (Antigravity only):** Want Gemini to connect read-only to your 5M Pro over home Wi-Fi so it can check live temps/progress and snap a photo of the bed? *(Completely optional — USB or your FlashForge slicer works great too! Note: enabling LAN Only Mode disables Flash Maker cloud features.)*
+
+---
+
+## Best Beginner Progression (Build Confidence Fast!)
+1. Built-in PLA sample from the 5M Pro touchscreen *(proves printer + spool work independently of your Mac!)*
+2. `examples/ready_to_print/00_FirstLayer_TestSquare_020mm.stl` *(verifies bed adhesion & clean squish)*
+3. `examples/ready_to_print/01_AD5M_FitCoupon.stl` *(1–4 raised dots = `0.15 / 0.20 / 0.25 / 0.30 mm` — tell Gemini which slot slides smoothly without wobbling!)*
+4. Small personalized single-color print (cable clip, luggage tag, or small Gridfinity-style tray)
+5. Two-color drop-in desk organizer (separate single-color plates — zero filament swaps mid-print!)

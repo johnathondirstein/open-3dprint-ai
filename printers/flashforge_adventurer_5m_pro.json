@@ -3,7 +3,7 @@
   "id": "flashforge-adventurer-5m-pro",
   "name": "FlashForge Adventurer 5M Pro",
   "kinematics": "CoreXY",
-  "firmware": "Klipper",
+  "firmware": "Klipper (FlashForge Stock)",
   "enclosure": "enclosed_hepa_carbon",
   "extruderCount": 1,
   "bedMm": {
@@ -30,8 +30,16 @@
     "hotendPeakFlowMm3S": 32.0
   },
   "nozzles": {
+    "0.25": {
+      "material": "stainless_steel",
+      "abrasiveSafe": false,
+      "lineWidthMm": 0.28,
+      "layerHeightMm": 0.14,
+      "minWallMm": 0.30,
+      "recommendedPerimeters": 3
+    },
     "0.4": {
-      "material": "brass_or_stainless",
+      "material": "stainless_steel",
       "abrasiveSafe": false,
       "lineWidthMm": 0.42,
       "layerHeightMm": 0.20,
@@ -57,12 +65,11 @@
   },
   "activeNozzleMm": 0.4,
   "singleNozzleColorChange": {
-    "gcodeCommand": "M600",
-    "klipperFallback": "PAUSE",
+    "gcodeCommand": "M25",
+    "note": "FlashForge 5M stock firmware officially supports M25 pause; test on a tiny supervised print before relying on mid-print swaps. Separate color-split parts are the reliable beginner default.",
     "strategies": [
-      "snap_together_color_split_parts",
-      "layer_height_filament_swap",
-      "face_down_1layer_inlay"
+      "separate_color_plates_with_joints",
+      "supervised_m25_layer_pause_swap"
     ]
   },
   "materials": {
@@ -73,11 +80,12 @@
       "youngsModulusMpa": 3200,
       "yieldStressMpa": 45,
       "safeFlexureStrainPct": 1.2,
-      "qualifiedFlowMm3S": { "0.4": 18.0, "0.6": 22.0 },
+      "qualifiedFlowMm3S": { "0.25": 6.0, "0.4": 18.0, "0.6": 22.0, "0.8": 26.0 },
+      "recommendedOuterWallMmS": { "0.4": 100.0, "0.6": 95.0, "0.8": 70.0 },
       "shrinkagePct": 0.20,
       "enclosureRequired": false,
       "abrasive": false,
-      "note": "Keep door slightly cracked for PLA to prevent heat creep."
+      "note": "Open top lid or front door + external circulation on enclosed 5M Pro to prevent PLA heat creep."
     },
     "PETG": {
       "nozzleC": 250,
@@ -86,21 +94,24 @@
       "youngsModulusMpa": 2100,
       "yieldStressMpa": 42,
       "safeFlexureStrainPct": 2.0,
-      "qualifiedFlowMm3S": { "0.4": 12.0, "0.6": 14.5 },
+      "qualifiedFlowMm3S": { "0.25": 4.0, "0.4": 12.0, "0.6": 14.5, "0.8": 18.0 },
+      "recommendedOuterWallMmS": { "0.4": 80.0, "0.6": 70.0, "0.8": 55.0 },
       "shrinkagePct": 0.30,
       "enclosureRequired": false,
-      "abrasive": false
+      "abrasive": false,
+      "note": "Dry per manufacturer spec (e.g. FlashForge HS PETG: 70C for 5h) if stringy or popping."
     },
-    "ASA": {
-      "nozzleC": 260,
-      "bedC": 100,
-      "densityGCm3": 1.07,
-      "youngsModulusMpa": 2100,
-      "yieldStressMpa": 45,
-      "safeFlexureStrainPct": 1.5,
-      "qualifiedFlowMm3S": { "0.4": 14.0, "0.6": 18.0 },
-      "shrinkagePct": 0.55,
-      "enclosureRequired": true,
+    "TPU_95A": {
+      "nozzleC": 230,
+      "bedC": 45,
+      "densityGCm3": 1.21,
+      "youngsModulusMpa": 45,
+      "yieldStressMpa": 25,
+      "safeFlexureStrainPct": 15.0,
+      "qualifiedFlowMm3S": { "0.4": 4.0, "0.6": 5.5, "0.8": 7.0 },
+      "recommendedOuterWallMmS": { "0.4": 30.0, "0.6": 25.0, "0.8": 20.0 },
+      "shrinkagePct": 0.40,
+      "enclosureRequired": false,
       "abrasive": false
     },
     "PETG_CF": {
@@ -110,10 +121,40 @@
       "youngsModulusMpa": 4500,
       "yieldStressMpa": 55,
       "safeFlexureStrainPct": 0.9,
-      "qualifiedFlowMm3S": { "0.4": 0.0, "0.6": 13.5 },
+      "qualifiedFlowMm3S": { "0.4": 0.0, "0.6": 13.5, "0.8": 17.0 },
+      "recommendedOuterWallMmS": { "0.6": 60.0, "0.8": 50.0 },
       "shrinkagePct": 0.15,
       "enclosureRequired": false,
-      "abrasive": true
+      "abrasive": true,
+      "note": "Requires 0.6mm or 0.8mm hardened steel quick-swap nozzle. Follow manufacturer drying spec (e.g. 70C/5h)."
+    },
+    "ASA": {
+      "nozzleC": 260,
+      "bedC": 100,
+      "densityGCm3": 1.07,
+      "youngsModulusMpa": 2100,
+      "yieldStressMpa": 44,
+      "safeFlexureStrainPct": 2.0,
+      "qualifiedFlowMm3S": { "0.4": 14.0, "0.6": 18.0, "0.8": 22.0 },
+      "recommendedOuterWallMmS": { "0.4": 85.0, "0.6": 80.0, "0.8": 60.0 },
+      "shrinkagePct": 0.55,
+      "enclosureRequired": true,
+      "abrasive": false,
+      "note": "Advanced material: doors shut + internal HEPA/carbon + proper room ventilation."
+    },
+    "ABS": {
+      "nozzleC": 255,
+      "bedC": 100,
+      "densityGCm3": 1.04,
+      "youngsModulusMpa": 2000,
+      "yieldStressMpa": 40,
+      "safeFlexureStrainPct": 2.0,
+      "qualifiedFlowMm3S": { "0.4": 14.0, "0.6": 18.0, "0.8": 22.0 },
+      "recommendedOuterWallMmS": { "0.4": 85.0, "0.6": 80.0, "0.8": 60.0 },
+      "shrinkagePct": 0.65,
+      "enclosureRequired": true,
+      "abrasive": false,
+      "note": "Advanced material: doors shut + internal HEPA/carbon + proper room ventilation."
     }
   },
   "clearancesMm": {
