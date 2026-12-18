@@ -14,7 +14,7 @@ Paste **"Run the ONBOARDING_GRILL_ME interview and customize my FlashForge Adven
 
 ### Filament Inventory & Slicer Workflow
 5. **Exact spools on your shelf right now:** List the brands, polymer types (PLA, Matte PLA, PETG, TPU 95A, ASA, PETG-CF), colors, and approximate remaining grams you actually own. *(Prevents Gemini from designing parts in filaments you don't have or exceeding `<= 880 g` retry-inclusive per 1 kg spool!)*
-6. **Slicer & transfer workflow:** Are you slicing in **OrcaSlicer** or **Orca-FlashForge**, and sending jobs over **LAN Wi-Fi** or **USB**? Have you run Orca's built-in **Flow Rate** and **Pressure Advance** calibrations yet, or do you want Gemini to walk you through a 20-minute baseline calibration first?
+6. **FlashForge slicer & printer transfer:** Are you using **Orca-FlashForge**, **FlashPrint 5**, or standard **OrcaSlicer** on your Mac, and sending prints over **Wi-Fi** or **USB stick**? *(Gemini will match its exact button/menu directions to the slicer you already use!)*
 7. **Single-nozzle multi-color preference:** When a project looks better in 2+ colors, which strategy do you prefer?
    - *(a) Separate snap-together color plates (zero filament swaps mid-print, zero waste — recommended)*
    - *(b) Layer-height `M600`/`PAUSE` filament swaps (great for raised text, logos, trim bands)*

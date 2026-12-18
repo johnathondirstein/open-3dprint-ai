@@ -1,66 +1,68 @@
-# Open 3D Print AI — First-Principles Engineering Superpowers for Google Gemini & Single-Nozzle Printers
+# Open 3D Print AI — Push-Button 3D Printing Superpowers for Google Gemini & FlashForge Adventurer 5M Pro
 
-Turn **Google Gemini** (Web Gems, Gemini CLI, or Antigravity) into an empirical mechanical engineer for your **FlashForge Adventurer 5M Pro** (or Adventurer 5M / any single-nozzle FDM printer).
+Turn **Google Gemini** into your personal 3D printing engineer for your **FlashForge Adventurer 5M Pro** (or any single-nozzle printer).
 
-No guesswork. No glue. No wasted 8-hour prints. Every design is mathematically checked **before CAD**, proven collision-free & support-free on the **real exported `.3mf` triangles**, swept along real **SE(3) human assembly paths**, visually inspected in **4-view true-color renders**, and X-rayed on the **real sliced `.gcode`**.
+**No coding. No terminal commands. No glue. No wasted prints. Featherweight on older laptops (including older MacBook Airs).**
 
-## 30-Second Quick Start
+Just tell Gemini what you want to print in plain English. The AI automatically checks your Mac's specs and which FlashForge slicer you have (**Orca-FlashForge** or **FlashPrint 5**), handles all the engineering math, creates ready-to-slice `.3mf` files, proves every piece fits together with zero supports, shows you a picture first, and gives you the exact 3 buttons to click in your FlashForge slicer.
 
-### Option A — Using Google Gemini in Your Browser (Zero Setup!)
-1. Open [`PROMPT_FOR_GEMINI_WEB.md`](PROMPT_FOR_GEMINI_WEB.md).
-2. Go to **gemini.google.com → Gems → New Gem**, paste the prompt into **Instructions**, and upload `printers/flashforge_adventurer_5m_pro.json`, `ONBOARDING_GRILL_ME.md`, and `docs/ENGINEERING_LAWS.md` as Knowledge files.
-3. Say **"Grill me to set up my Adventurer 5M Pro"**—Gemini will interview you on your exact nozzles, spools, dryer, and build goals, then run physics math first on every future build.
+---
 
-### Option B — Full Empirical Verification Pipeline (Antigravity / Gemini CLI / Terminal)
-Requires only [`uv`](https://docs.astral.sh/uv/) (works on macOS, Windows, Linux—zero global Python mess):
+## Pick Your Setup (Both Are Idiot-Proof!)
 
-```bash
-# 1. Verify the engineering kernel itself (15 adversarial self-tests)
-uv run --with numpy --with manifold3d python tools/cad_preflight.py selftest
+### Option 1 — Easiest & Uses **0% of Your MacBook Air CPU** (Browser Only!)
+Nothing to download or install on your Mac. Everything runs inside Google's cloud.
 
-# 2. Run Stage 1 pre-CAD physics for FlashForge Adventurer 5M
-uv run --with numpy --with manifold3d python tools/cad_preflight.py solve \
-  --spec examples/sample_solve_spec.json \
-  --printer printers/flashforge_adventurer_5m_pro.json
+1. Download or copy these 4 small text files from this page:
+   - [`PROMPT_FOR_GEMINI_WEB.md`](PROMPT_FOR_GEMINI_WEB.md)
+   - [`printers/flashforge_adventurer_5m_pro.json`](printers/flashforge_adventurer_5m_pro.json)
+   - [`ONBOARDING_GRILL_ME.md`](ONBOARDING_GRILL_ME.md)
+   - [`docs/ENGINEERING_LAWS.md`](docs/ENGINEERING_LAWS.md)
+2. Go to **[gemini.google.com](https://gemini.google.com) → Gems → New Gem** (name it **"5M Pro Engineer"**).
+3. Copy-paste the text inside [`PROMPT_FOR_GEMINI_WEB.md`](PROMPT_FOR_GEMINI_WEB.md) into the **Instructions** box, and attach the other 3 files under **Knowledge**.
+4. Hit **Save**, open your new Gem, and type:
+   > **"Grill me to set up my FlashForge Adventurer 5M Pro"**
 
-# 3. Build the starter AD5M Fit Coupon + 2-Color Glue-Free Snap Desk Box
-uv run --with numpy --with manifold3d python examples/ad5m_fit_coupon_and_snap_box.py --out out/ad5m_demo
+That's it! Gemini will ask you a few simple questions about your nozzles and spools, remember your setup, and walk you through every print in plain English.
 
-# 4. Run Stage 2 real-mesh proof (watertight, 220x220 bounds, <=45 deg overhangs, 0 collisions, gravity, SE(3) drop-in)
-uv run --with numpy --with manifold3d python tools/cad_preflight.py audit-3mf \
-  --project-dir out/ad5m_demo \
-  --printer printers/flashforge_adventurer_5m_pro.json
+---
 
-# 5. Render 4-view true-color preview PNG
-uv run --with numpy --with matplotlib python tools/render_preview.py \
-  --input out/ad5m_demo/AD5M_SnapBox_Assembled.3mf \
-  --out out/ad5m_demo/preview.png
-```
+### Option 2 — Full Auto-Pilot in Antigravity / Gemini CLI (AI Does Everything For You!)
+If you use **Google Antigravity** or **Gemini CLI** on your MacBook Air, the AI can actually build the 3D `.3mf` files, test-fit them mathematically, and show you preview images automatically — **without you ever typing a command**.
 
-Then slice `out/ad5m_demo/00_AD5M_FitCoupon.3mf` in **OrcaSlicer / Orca-FlashForge** and optionally X-ray your `.gcode` before printing:
+1. Click **Code → Download ZIP** (or open this GitHub link directly inside Antigravity).
+2. Open the folder in Antigravity and paste this exact message into chat:
+   > **"I'm not techy and I'm on an older MacBook Air. Handle all setup for me quietly on low CPU, then grill me to set up my FlashForge Adventurer 5M Pro."**
+3. **Never touch the terminal.** The AI reads [`GEMINI.md`](GEMINI.md) automatically, keeps CPU usage featherweight (`1` thread, low priority, no heavy apps like Blender or Docker), and creates ready-to-print `.3mf` files for OrcaSlicer.
 
-```bash
-uv run --with numpy --with manifold3d python tools/cad_preflight.py audit-gcode \
-  --gcode path/to/Plate_01.gcode \
-  --printer printers/flashforge_adventurer_5m_pro.json \
-  --material PLA
-```
+#### What Your First Chat Looks Like
+- You: *"Make me a snap-together desk stand for my iPhone and AirPods, black and gray, no glue."*
+- AI: Asks 2 quick questions if needed → calculates strength & clearances → checks that every part fits your `220×220 mm` 5M Pro bed with zero supports → shows you a 4-angle preview image → hands you ready-to-print `.3mf` plates + a quick 12-minute **Fit Test Coupon** so you never waste a whole spool.
 
-## What's Inside
-| File | Purpose |
+---
+
+## Built Specifically to Keep Older MacBook Airs Cool & Fast
+- **Auto-adapts to your Mac & slicer:** On chat #1, Gemini runs a 0.1-second check (`./run.sh inspect-machine`) to see your MacBook Air's CPU/RAM and whether you use **FlashPrint 5** or **Orca-FlashForge**, so it never overloads your laptop and always uses your slicer's exact menu names.
+- **Zero bloat:** Never installs Blender, Docker, FreeCAD, Homebrew, Conda, or heavy background apps.
+- **Single-threaded & quiet:** Every local check runs through [`./run.sh`](run.sh) at low OS priority (`nice -n 10`, `1` CPU thread) so Safari, Finder, and your FlashForge slicer never lag and your fans stay quiet.
+- **Fast 1-second previews:** Uses a tiny lightweight 3D preview renderer (~60 MB RAM, <1 second) instead of heavy GPU rendering.
+
+---
+
+## What's Inside (Your AI Reads All of This Automatically)
+| File | What It Does |
 |---|---|
-| [`GEMINI.md`](GEMINI.md) | Drop-in repo brain for Google Gemini CLI & Antigravity |
-| [`ONBOARDING_GRILL_ME.md`](ONBOARDING_GRILL_ME.md) | 10-question interactive first-run interview to customize Gemini to your exact AD5M Pro & shelf |
-| [`PROMPT_FOR_GEMINI_WEB.md`](PROMPT_FOR_GEMINI_WEB.md) | Single copy-paste System Instruction for Google Gemini Web Gems |
-| [`.gemini/skills/cad-print-preflight/SKILL.md`](.gemini/skills/cad-print-preflight/SKILL.md) | Portable Antigravity / Gemini CLI engineering skill |
-| [`tools/cad_preflight.py`](tools/cad_preflight.py) | Executable pre-CAD physics solver, 3MF/SE(3) proof engine, G-code X-ray, and adversarial self-test |
-| [`tools/render_preview.py`](tools/render_preview.py) | 4-view true-color `.3mf` visual inspection renderer |
-| [`printers/flashforge_adventurer_5m.json`](printers/flashforge_adventurer_5m.json) | Verified FlashForge Adventurer 5M hardware twin (`220×220×220 mm`, Klipper, `0.4/0.6/0.8 mm` nozzles) |
-| [`printers/flashforge_adventurer_5m_pro.json`](printers/flashforge_adventurer_5m_pro.json) | FlashForge Adventurer 5M Pro twin (enclosed + HEPA/carbon for ASA) |
-| [`examples/ad5m_fit_coupon_and_snap_box.py`](examples/ad5m_fit_coupon_and_snap_box.py) | 12-minute AD5M clearance Fit Coupon + single-nozzle 2-color glue-free desk box |
-| [`docs/ENGINEERING_LAWS.md`](docs/ENGINEERING_LAWS.md) | 20 field-proven physics, anisotropy, kinematics & lightweighting laws |
-| [`docs/ADVENTURER_5M_GUIDE.md`](docs/ADVENTURER_5M_GUIDE.md) | Empirical AD5M / 5M Pro OrcaSlicer profiles & 3 zero-waste 1-nozzle multi-color tricks |
-| [`docs/GEMINI_SUPERPOWERS_PLAYBOOK.md`](docs/GEMINI_SUPERPOWERS_PLAYBOOK.md) | Prompting formula & 2-pass adversarial red-team method to 10× any AI hardware build |
+| [`GEMINI.md`](GEMINI.md) | The AI's rulebook: handles everything for you, speaks plain English, protects your laptop CPU |
+| [`ONBOARDING_GRILL_ME.md`](ONBOARDING_GRILL_ME.md) | The 10 quick setup questions Gemini asks on day 1 to match your exact printer & filament shelf |
+| [`PROMPT_FOR_GEMINI_WEB.md`](PROMPT_FOR_GEMINI_WEB.md) | One-click copy-paste brain for Google Gemini in your browser (0% Mac CPU) |
+| [`run.sh`](run.sh) | Low-CPU, single-threaded helper script the AI runs silently behind the scenes |
+| [`tools/cad_preflight.py`](tools/cad_preflight.py) | Automatic math & 3D fit checker (checks strength, bed fit, zero supports, zero collisions, real assembly order, and G-code safety) |
+| [`tools/render_preview.py`](tools/render_preview.py) | Fast, ultra-light 4-view preview image generator |
+| [`printers/flashforge_adventurer_5m_pro.json`](printers/flashforge_adventurer_5m_pro.json) | Exact FlashForge Adventurer 5M Pro specs (`220×220×220 mm`, enclosed HEPA/carbon, `0.4 / 0.6 / 0.8 mm` quick-swap nozzles) |
+| [`examples/ad5m_fit_coupon_and_snap_box.py`](examples/ad5m_fit_coupon_and_snap_box.py) | Starter 12-minute Fit Test Coupon + 2-color glue-free snap desk box |
+| [`docs/ENGINEERING_LAWS.md`](docs/ENGINEERING_LAWS.md) | 20 field-tested 3D printing physics & design laws |
+| [`docs/ADVENTURER_5M_GUIDE.md`](docs/ADVENTURER_5M_GUIDE.md) | Tested OrcaSlicer settings + 3 zero-waste multi-color tricks for a 1-nozzle printer |
+| [`docs/GEMINI_SUPERPOWERS_PLAYBOOK.md`](docs/GEMINI_SUPERPOWERS_PLAYBOOK.md) | Simple prompting tips to get industrial-grade prints from Gemini |
 
 ## License
-MIT — fork it, add your own printer twin in `printers/`, and share what you build!
+MIT — free to share, remix, and fork for any 3D printer.

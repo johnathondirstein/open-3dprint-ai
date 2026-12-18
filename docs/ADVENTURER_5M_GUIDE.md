@@ -44,6 +44,17 @@ The AD5M advertises `600 mm/s` and `20,000 mm/s²` max travel, which is great fo
 3. **Face-Down 2-Layer Inlay (Pro Flush Logos):**
    - Model a `0.40 mm` deep logo recess on the bottom face (`Z = 0..0.40 mm`), print the logo first in Color A (`2` layers = `0.40 mm`) with `z-hop = 0.6 mm`, swap filament to Color B without removing the plate, and print the main part directly over it (`0.20 mm` clearance around the inlay outline) for a completely glass-smooth flush two-color face!
 
+## FlashPrint 5 vs. Orca-FlashForge Quick Button Map
+Both official FlashForge slicers work cleanly with `.3mf` and `.stl` files generated here:
+
+| Setting | In **Orca-FlashForge** | In **FlashPrint 5** |
+|---|---|---|
+| Turn supports OFF | `Support` → uncheck `Enable support` | `Supports` → **Off** |
+| Solid outer walls (sandwich skin) | `Strength` → `Wall loops: 2` (or `3` on `0.4 mm`) | `Shells` → `Shell Count: 2` (or `3` on `0.4 mm`) |
+| Lightweight strong core | `Strength` → `Sparse infill: 10%`, Pattern: **Gyroid** | `Infill` → `Fill Density: 10%`, Pattern: **3D Infill** (or **Hexagon**) |
+| Mid-print color swap | `Preview` → drag right layer slider → right-click `+` → **Add Pause** | `Others` → **Pause at Layers** (enter layer number) |
+| Elephant-foot fix | `Quality` → `Elephant foot compensation: 0.12 mm` | `First Layer` → `External Compensation: -0.10 mm` |
+
 ## The `0.6 mm` Hardened-Steel Upgrade Tip
 If you print mostly **functional parts, organizers, brackets, or furniture**, buying FlashForge's official **`0.6 mm` hardened-steel quick-swap nozzle** (~30-second tool-free click-in swap) is the single highest-ROI upgrade on the AD5M:
 - Cuts print time by **`35–45%`** (`0.62 mm` road × `0.24 mm` layers vs `0.42 × 0.20 mm`).

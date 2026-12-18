@@ -9,9 +9,24 @@ you and Gemini ALWAYS visually inspect the real mesh before slicing.
 from __future__ import annotations
 
 import argparse
+import os
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+
+# Older MacBook Air / low-power laptop guard: stay cool, quiet, and single-threaded.
+for _env_var in (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+):
+    os.environ.setdefault(_env_var, "1")
+try:
+    os.nice(10)
+except OSError:
+    pass
 
 import matplotlib
 matplotlib.use("Agg")
@@ -61,7 +76,15 @@ def load_3mf_colored(path: Path) -> tuple[list[dict], dict[int, np.ndarray]]:
     return parts, palette
 
 
-def _render_panel(ax, parts: list[dict], palette: dict[int, np.ndarray], title: str, elev: float, azim: float) -> None:
+def _render_panel(
+    ax,
+    parts: list[dict],
+    palette: dict[int, np.ndarray],
+    title: str,
+    elev: float,
+    azim: float,
+    max_tris: int = 1500,
+) -> None:
     light = np.array([0.45, -0.35, 0.82])
     light /= np.linalg.norm(light)
     all_v = np.vstack([p["verts"] for p in parts])
@@ -70,8 +93,8 @@ def _render_panel(ax, parts: list[dict], palette: dict[int, np.ndarray], title: 
 
     for p in parts:
         vs, ts = p["verts"], p["tris"]
-        if len(ts) > 2500:
-            step = max(1, len(ts) // 2500)
+        if len(ts) > max_tris:
+            step = max(1, len(ts) // max_tris)
             ts = ts[::step]
         poly = vs[ts]
         nrm = np.cross(poly[:, 1] - poly[:, 0], poly[:, 2] - poly[:, 0])
@@ -94,16 +117,18 @@ def _render_panel(ax, parts: list[dict], palette: dict[int, np.ndarray], title: 
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Render 4-view true-color contact sheet of a 3MF model")
+    ap = argparse.ArgumentParser(description="Render fast, low-CPU 4-view true-color preview of a 3MF model")
     ap.add_argument("--input", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--dpi", type=int, default=110, help="Output image DPI (default 110 for low CPU/RAM)")
+    ap.add_argument("--max-tris", type=int, default=1500, help="Max plotted triangles per part (default 1500)")
     args = ap.parse_args()
 
     parts, palette = load_3mf_colored(args.input)
     if not parts:
         raise SystemExit(f"No mesh objects found in {args.input}")
 
-    fig = plt.figure(figsize=(12, 10), facecolor="#F4F3F0")
+    fig = plt.figure(figsize=(10, 8.2), facecolor="#F4F3F0")
     views = [
         (221, "Front 3/4 View", 22, -35),
         (222, "Top 3/4 View", 50, -40),
@@ -112,12 +137,12 @@ def main() -> int:
     ]
     for pos, title, elev, azim in views:
         ax = fig.add_subplot(pos, projection="3d")
-        _render_panel(ax, parts, palette, title, elev, azim)
+        _render_panel(ax, parts, palette, title, elev, azim, max_tris=args.max_tris)
 
-    fig.suptitle(f"Visual Gate — {args.input.name} ({len(parts)} parts)", fontsize=13, fontweight="bold", y=0.98)
+    fig.suptitle(f"Visual Preview — {args.input.name} ({len(parts)} parts)", fontsize=12, fontweight="bold", y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.96])
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(args.out, dpi=150)
+    fig.savefig(args.out, dpi=args.dpi)
     plt.close(fig)
     print(f"RENDER_OK: {args.out}")
     return 0
