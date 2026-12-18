@@ -61,7 +61,8 @@ If you use **Google Antigravity** or **Gemini CLI** on your MacBook Air, the AI 
 | [`printers/flashforge_adventurer_5m_pro.json`](printers/flashforge_adventurer_5m_pro.json) | Exact FlashForge Adventurer 5M Pro specs (`220×220×220 mm`, enclosed HEPA/carbon, `0.4 / 0.6 / 0.8 mm` quick-swap nozzles) |
 | [`examples/ad5m_fit_coupon_and_snap_box.py`](examples/ad5m_fit_coupon_and_snap_box.py) | Starter 12-minute Fit Test Coupon + 2-color glue-free snap desk box |
 | [`docs/ENGINEERING_LAWS.md`](docs/ENGINEERING_LAWS.md) | 20 field-tested 3D printing physics & design laws |
-| [`docs/ADVENTURER_5M_GUIDE.md`](docs/ADVENTURER_5M_GUIDE.md) | Tested OrcaSlicer settings + 3 zero-waste multi-color tricks for a 1-nozzle printer |
+| [`docs/ADVENTURER_5M_GUIDE.md`](docs/ADVENTURER_5M_GUIDE.md) | Tested Orca-FlashForge / FlashPrint 5 settings + 3 zero-waste multi-color tricks for a 1-nozzle printer |
+| [`docs/GOLDMINE_RESEARCH_PROMPTS.md`](docs/GOLDMINE_RESEARCH_PROMPTS.md) | Copy-paste prompts to have Gemini scout GitHub, Reddit, X.com & Google for open-source goldmines, slicer tricks, and 5M Pro mods |
 | [`docs/GEMINI_SUPERPOWERS_PLAYBOOK.md`](docs/GEMINI_SUPERPOWERS_PLAYBOOK.md) | Simple prompting tips to get industrial-grade prints from Gemini |
 
 ## License

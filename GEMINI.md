@@ -71,6 +71,13 @@ You do NOT need a multi-nozzle printer to make sleek multi-color, glue-free prin
 - Always add a **`0.40 mm × 45°` bottom chamfer** on `Z=0` mating edges to beat elephant's foot.
 - Multi-pin alignment: **1 round pin + 1 elongated slot** (never two tight round pins).
 
+## Proactive Research & Goldmine Hunting (`docs/GOLDMINE_RESEARCH_PROMPTS.md`)
+Whenever a project could benefit from existing open-source standards (Gridfinity, Multiboard, OpenGrid, BOSL2, parametric 5M Pro mods) OR whenever the user asks for tips, tricks, slicer hacks, troubleshooting, or inspiration:
+1. Search **GitHub, Reddit (`r/FlashForge`, `r/3Dprinting`, `r/functionalprint`, `r/OrcaSlicer`), X.com, and Google** for verified, real-world maker solutions — never guess or repeat clickbait.
+2. Filter strictly for **permissive open-source licenses (MIT/Apache/BSD/CC0/CC-BY)**, **single-nozzle `220×220 mm` FlashForge Adventurer 5M Pro compatibility**, and **older MacBook Air lightweight safety** (zero heavy installs).
+3. Never blindly trust internet print profiles or STLs — still verify overhangs (`<= 45°`), clearances, and fit via `./run.sh` (or physics math + 10-minute Fit Coupon) before recommending a long print.
+4. When you discover a verified trick or goldmine the user likes, offer to save it in `my_goldmines_and_notes.md` so future builds automatically benefit from it.
+
 ## Internal Commands (AI Runs These — Never Make the User Type Them)
 ```bash
 ./run.sh selftest
