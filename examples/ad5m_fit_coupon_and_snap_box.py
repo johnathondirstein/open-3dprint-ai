@@ -16,10 +16,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import struct
-import zipfile
+import sys
 from pathlib import Path
-from xml.sax.saxutils import escape as xml_escape
 
 for _env_var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ.setdefault(_env_var, "1")
@@ -29,92 +27,15 @@ except (AttributeError, OSError):  # Windows has no os.nice.
     pass
 
 import manifold3d as m3d
-import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from model_io import write_3mf, write_binary_stl
 
 BED_CX = 110.0
 BED_CY = 110.0
 
-COLORS = [
-    ("ColorA_Ivory_PLA", "#EFECE4FF"),
-    ("ColorB_Sage_Accent", "#94AA9BFF"),
-]
-
-
 def box(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> m3d.Manifold:
     return m3d.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
-
-
-def write_binary_stl(out_path: Path, solids: list[m3d.Manifold]) -> None:
-    """Writes a standard binary STL readable directly by FlashPrint 5 & Flash Studio Desktop."""
-    merged = solids[0]
-    for s in solids[1:]:
-        merged = merged + s
-    mesh = merged.to_mesh()
-    verts = np.asarray(mesh.vert_properties, dtype=np.float32)
-    tris = np.asarray(mesh.tri_verts, dtype=np.uint32)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with out_path.open("wb") as fh:
-        fh.write(b"Open 3D Print AI - FlashForge Adventurer 5M Pro Starter".ljust(80, b" "))
-        fh.write(struct.pack("<I", len(tris)))
-        for i0, i1, i2 in tris:
-            v0, v1, v2 = verts[i0], verts[i1], verts[i2]
-            n = np.cross(v1 - v0, v2 - v0)
-            nl = float(np.linalg.norm(n))
-            n = (n / nl) if nl > 1e-12 else np.zeros(3, dtype=np.float32)
-            fh.write(struct.pack("<12fH", *n, *v0, *v1, *v2, 0))
-
-
-def write_3mf(out_path: Path, title: str, parts: list[tuple[str, int, m3d.Manifold]]) -> None:
-    """Writes a 3MF Core Specification compliant archive (OPC openxmlformats _rels + pid/pindex)."""
-    mat_lines = [f'      <base name="{COLORS[i][0]}" displaycolor="{COLORS[i][1]}"/>' for i in range(len(COLORS))]
-    obj_lines: list[str] = []
-    build_lines: list[str] = []
-    for idx, (name, color_idx, solid) in enumerate(parts, start=2):
-        mesh = solid.to_mesh()
-        verts = mesh.vert_properties
-        tris = mesh.tri_verts
-        v_lines = [f'          <vertex x="{verts[i, 0]:.4f}" y="{verts[i, 1]:.4f}" z="{verts[i, 2]:.4f}"/>' for i in range(len(verts))]
-        t_lines = [f'          <triangle v1="{int(tris[i, 0])}" v2="{int(tris[i, 1])}" v3="{int(tris[i, 2])}"/>' for i in range(len(tris))]
-        obj_lines.extend([
-            f'    <object id="{idx}" type="model" name="{xml_escape(name)}" pid="1" pindex="{color_idx}">',
-            "      <mesh>",
-            "        <vertices>", *v_lines, "        </vertices>",
-            "        <triangles>", *t_lines, "        </triangles>",
-            "      </mesh>",
-            "    </object>",
-        ])
-        build_lines.append(f'    <item objectid="{idx}"/>')
-
-    model_xml = "\n".join([
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">',
-        f'  <metadata name="Title">{xml_escape(title)}</metadata>',
-        '  <resources>',
-        '    <basematerials id="1">', *mat_lines, '    </basematerials>',
-        *obj_lines,
-        '  </resources>',
-        '  <build>', *build_lines, '  </build>',
-        '</model>',
-    ])
-    rels_xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        '<Relationship Target="/3D/3dmodel.model" Id="rel-1" '
-        'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
-        '</Relationships>'
-    )
-    ct_xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-        '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
-        '</Types>'
-    )
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("[Content_Types].xml", ct_xml)
-        zf.writestr("_rels/.rels", rels_xml)
-        zf.writestr("3D/3dmodel.model", model_xml)
 
 
 def build_first_layer_square(layer_h: float = 0.20) -> m3d.Manifold:

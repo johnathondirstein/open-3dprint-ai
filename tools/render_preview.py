@@ -28,9 +28,6 @@ try:
 except (AttributeError, OSError):  # Windows has no os.nice.
     pass
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
 NS = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
@@ -75,15 +72,15 @@ def load_3mf_colored(path: Path) -> tuple[list[dict], dict[int, np.ndarray]]:
     return parts, palette
 
 
-def _render_panel(
-    ax,
+def project(
     parts: list[dict],
     palette: dict[int, np.ndarray],
-    title: str,
+    width: int,
+    height: int,
     elev: float,
     azim: float,
     max_tris: int = 1500,
-) -> None:
+) -> np.ndarray:
     light = np.array([0.45, -0.35, 0.82])
     light /= np.linalg.norm(light)
     all_v = np.vstack([p["verts"] for p in parts])
@@ -97,7 +94,6 @@ def _render_panel(
     basis = np.stack((right, np.cross(eye, right), eye), axis=1)
     projected = (all_v - ctr) @ basis
     lo, hi = projected[:, :2].min(axis=0), projected[:, :2].max(axis=0)
-    width, height = 850, 540
     scale = 0.94 * np.min(np.array([width, height]) / np.maximum(hi - lo, 1e-9))
     projected *= scale
     projected[:, :2] += (np.array([width, height]) - (hi + lo) * scale) / 2
@@ -129,13 +125,22 @@ def _render_panel(
                 visible = (u >= -1e-8) & (v >= -1e-8) & (u + v <= 1.00000001) & (z > region)
                 region[visible] = z[visible]
                 pixels[y0:y1, x0:x1][visible] = 255 * base * brightness
-    ax.imshow(pixels, origin="lower")
-    ax.set_axis_off()
-    ax.set_facecolor("#F4F3F0")
-    ax.set_title(title, fontsize=11, fontweight="bold", pad=6)
+    return pixels
+
+
+def thumbnail(source: Path, output: Path) -> None:
+    """One small CPU view, without loading the optional plotting stack."""
+    from PIL import Image
+
+    parts, palette = load_3mf_colored(source)
+    Image.fromarray(project(parts, palette, 640, 420, 32, -54)[::-1]).save(output)
 
 
 def main() -> int:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     ap = argparse.ArgumentParser(description="Render fast, low-CPU 4-view true-color preview of a 3MF model")
     ap.add_argument("--input", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
@@ -158,7 +163,10 @@ def main() -> int:
     ]
     for pos, title, elev, azim in views:
         ax = fig.add_subplot(pos)
-        _render_panel(ax, parts, palette, title, elev, azim, max_tris=args.max_tris)
+        ax.imshow(project(parts, palette, 850, 540, elev, azim, args.max_tris), origin="lower")
+        ax.set_axis_off()
+        ax.set_facecolor("#F4F3F0")
+        ax.set_title(title, fontsize=11, fontweight="bold", pad=6)
 
     fig.suptitle(f"Visual Preview — {args.input.name} ({len(parts)} parts)", fontsize=12, fontweight="bold", y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.96])

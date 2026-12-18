@@ -20,6 +20,7 @@ usage() {
   cat <<'EOF'
 Usage:
   ./run.sh inspect-machine
+  ./run.sh make designs/name.py
   ./run.sh printer-connect <ip> [--prompt]
   ./run.sh printer-status
   ./run.sh camera-snap [out.jpg]
@@ -101,6 +102,12 @@ if [[ -f "$SCRIPT_DIR/printers/my_ad5m_pro.json" ]]; then
 fi
 
 case "$CMD" in
+  make)
+    require_arg "<design.py>" "${1:-}"
+    require_uv
+    exec nice -n 10 uv run --no-build --no-python-downloads --quiet --script "$SCRIPT_DIR/tools/make.py" "$@"
+    ;;
+
   inspect-machine)
     OS_NAME="$(uname -s)"
     ARCH="$(uname -m)"

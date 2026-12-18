@@ -6,13 +6,30 @@ set "OPEN3D_PYTHON="
 if "%~1"=="" goto usage
 for %%C in (inspect-machine printer-status printer-selftest camera-snap demo selftest) do if /i "%~1"=="%%C" goto discover
 if "%~2"=="" goto usage
+if /i "%~1"=="make" goto make
+if /i "%~1"=="flash" goto flash
 if /i "%~1"=="preview" if "%~3"=="" goto usage
 for %%C in (printer-connect solve audit-gcode audit-3mf preview python) do if /i "%~1"=="%%C" goto discover
 :usage
-echo Usage: run.cmd inspect-machine ^| solve spec.json ^| audit-gcode file.gcode [material] [printer.json] [options] 1>&2
+echo Usage: run.cmd make designs\name.py ^| flash out\name\v1\01-name.stl 1>&2
+echo        run.cmd inspect-machine ^| solve spec.json ^| audit-gcode file.gcode [material] [printer.json] [options] 1>&2
 echo        run.cmd printer-connect ip [--prompt] ^| printer-status ^| camera-snap [file.jpg] ^| printer-selftest 1>&2
 echo        run.cmd demo [folder] ^| audit-3mf folder ^| preview model.3mf image.png ^| selftest ^| python script.py 1>&2
 exit /b 2
+
+:make
+where.exe "$PATH:uv.exe" >nul 2>&1 || (
+    echo Model creation needs uv. Ask before installing anything. 1>&2
+    exit /b 1
+)
+set "UV_CONCURRENT_INSTALLS=1"
+set "UV_CONCURRENT_DOWNLOADS=2"
+uv.exe run --quiet --no-build --no-python-downloads --script "%~dp0tools\make.py" %2
+exit /b %errorlevel%
+
+:flash
+uv.exe run --quiet --offline --no-python-downloads --python 3.12 python "%~dp0tools\flash.py" %2
+exit /b %errorlevel%
 
 :discover
 rem Skip Microsoft Store execution aliases. Only try interpreters on PATH or in a standard user install.
@@ -42,7 +59,7 @@ powershell.exe -NoProfile -NonInteractive -Command ^
   "$names=(Get-ChildItem -LiteralPath $roots -Directory).Name;" ^
   "$keys='HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*';" ^
   "$apps=@($names)+@((Get-ItemProperty $keys).DisplayName) | Where-Object {$_ -match '^(Flash[ -]?(Print|Studio)|Orca[ -]?(FlashForge|Slicer))'} | Sort-Object -Unique;" ^
-  "$info=[ordered]@{os=if($os.Caption){$os.Caption}else{'Windows'}; arch=$env:PROCESSOR_ARCHITECTURE; cpu=$cpu.Name; cores=$cores; ramGb=[string]$ram; freeDiskGb=[string]$free;" ^
+  "$info=[ordered]@{os=if($os.Caption){$os.Caption}else{'Windows'}; arch=if($env:PROCESSOR_ARCHITEW6432){$env:PROCESSOR_ARCHITEW6432}else{$env:PROCESSOR_ARCHITECTURE}; cpu=$cpu.Name; cores=$cores; ramGb=[string]$ram; freeDiskGb=[string]$free;" ^
   "performanceTier=if($light){'ultra_light_laptop'}else{'standard'}; detectedFlashForgeSlicers=if($apps){$apps -join ', '}else{'none_detected'};" ^
   "hasUv=if(Get-Command uv.exe -CommandType Application){'yes'}else{'no'}; hasRealPython3=if($env:OPEN3D_PYTHON){'yes'}else{'no'}; recommendedMaxPartTriangles=if($light){25000}else{50000}};" ^
   "$info | ConvertTo-Json"

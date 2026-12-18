@@ -5,7 +5,7 @@ Use this when the owner asks to get started or says “grill me”. If they alre
 ## 1. Learn their routine
 
 - “What do you usually print, and what would you like to improve?”
-- “Which slicer do you use?”
+- “Is there a particular idea or problem you want help with?”
 
 They may have no current project. Reflect their answer in a useful suggestion. If they mostly download models, show how to review a sliced preview before spending filament. If they design their own parts, offer to check how a part fits, carries load or assembles. If they're just curious, explain a technique and let them choose whether to explore it. No print is required.
 
@@ -20,7 +20,7 @@ Summarize their goal in one sentence. Show two plausible approaches and the main
 
 ## 3. Turn the choice into the next action
 
-Ask which slicer and version they actually use before giving clicks. Ask about the installed nozzle, filament and profile only when they affect the answer. For a pause, also check stock versus modified firmware and what the exported file contains. If a setting is unknown, show how to find it or ask for a cropped screenshot. Never assume their slicer, nozzle or clearances from the laptop model or a default profile.
+Use Flash Studio Desktop. Ask for a version or screenshot only if the controls differ. Ask about the installed nozzle, filament and profile only when they affect the answer. For a pause, also check stock versus modified firmware and what the exported file contains. If a setting is unknown, show how to find it or ask for a cropped screenshot. Never assume their slicer, nozzle or clearances from the laptop model or a default profile.
 
 Offer the next useful deliverable, such as an annotated explanation of their preview, a dimensioned design proposal or a local file after approval. Make clear what you can actually inspect or create here. Explain one way to verify the result and invite a correction.
 
