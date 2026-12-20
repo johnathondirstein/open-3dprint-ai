@@ -10,6 +10,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 CAD = ROOT / "tools/cad_preflight.py"
 WIFI = ROOT / "tools/ad5m_wifi.py"
+HW = ROOT / "tools/hardware_kit.py"
+SHELF = ROOT / "tools/filament_shelf.py"
 PROFILE = ROOT / "printers/my_ad5m_pro.json"
 if not PROFILE.is_file():
     PROFILE = ROOT / "printers/flashforge_adventurer_5m_pro.json"
@@ -23,6 +25,10 @@ def main(cmd: str, *args: str) -> int:
     def run(*parts) -> int:
         return subprocess.call(parts, creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
 
+    if cmd == "hardware-spec":
+        return run(sys.executable, HW, "spec", *args)
+    if cmd == "inventory":
+        return run(sys.executable, SHELF, *args)
     if cmd == "printer-connect":
         return run(sys.executable, WIFI, "connect", *args)
     if cmd == "printer-status":
@@ -57,6 +63,11 @@ def main(cmd: str, *args: str) -> int:
         if result:
             return result
         return run(*runtime, CAD, "audit-3mf", "--project-dir", folder, "--printer", PROFILE)
+    if cmd == "hardware-coupon":
+        folder = args[0] if len(args) > 0 else ROOT / "out/hardware_coupon"
+        nozzle = args[1] if len(args) > 1 else "0.4"
+        mat = args[2] if len(args) > 2 else "PLA"
+        return run(*runtime, HW, "coupon", "--out", folder, "--nozzle", nozzle, "--material", mat)
     if cmd == "audit-3mf":
         return run(*runtime, CAD, cmd, "--project-dir", args[0], "--printer", args[1] if len(args) > 1 else PROFILE)
     return 2

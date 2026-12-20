@@ -11,7 +11,7 @@ Treat these as design hypotheses. The local checks cover only part of this list.
 
 ## Printability & Anisotropy
 6. Orient a flexing tab so the expected tension follows the printed roads. Inspect which layers could peel apart.
-7. **Snap-Fit Strain Budget:** Calculate $\varepsilon = \frac{1.5 \cdot t \cdot y}{L^2}$ before modeling. Keep $\varepsilon \le 1.2\%$ (PLA), $\le 2.0\%$ (PETG), $\le 0.9\%$ (PETG-CF). Include `<= 43°` lead-in bevels on BOTH insertion and removal faces—never leave a flat `90°` hook underside.
+7. **Hidden M2–M5 Hardware Beats Fragile Snap Clasps:** Prefer concealed M2–M5 socket-head screws (bottom/rear entry into blind heat-set inserts or captive nuts, or hidden under rubber feet/flush plugs) and post-print crush-ribbed `blind_mating_press` N52 magnets over plastic snap clips (see `docs/HIDDEN_HARDWARE_GUIDE.md`). Whenever a snap flexure *is* used, calculate $\varepsilon = \frac{1.5 \cdot t \cdot y}{L^2}$ before modeling ($\varepsilon \le 1.2\%$ PLA, $\le 2.0\%$ PETG, $\le 0.9\%$ PETG-CF) and include `<= 43°` lead-in bevels on both faces.
 8. Compare both orientations of an arch. Check the first unsupported layer and any ceiling span.
 9. **Single-Revolve Transitions:** Never stack mismatched-facet cylinders to flare a collar or lip—use one continuous `revolve` polygon overlapping into the parent wall to avoid microscopic `90°` overhang slivers.
 10. **Elephant-Foot Relief & Pin+Slot Mates:** Put a `0.40 mm × 45°` chamfer on every `Z=0` mating base edge so first-layer squish never ruins a fit. For two-point alignment, always use **1 round pin + 1 elongated slot** (never two tight round pins) to absorb `0.2–0.5%` polymer thermal shrinkage.

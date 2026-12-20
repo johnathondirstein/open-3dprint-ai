@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "printerFamily": "FlashForge Adventurer 5M Pro",
+  "supportedNozzlesMm": ["0.4", "0.6"],
+  "circleMinSegments": 48,
+  "calibrationNote": "Conservative starting values for FlashForge Adventurer 5M Pro (0.4 mm stock stainless & 0.6 mm hardened steel quick-swap nozzles; DIN 912 / DIN 934 / DIN 562). Print examples/ready_to_print/02_AD5M_Hardware_Coupon.stl once per nozzle+material and save measured offsets in printers/my_ad5m_pro.json.",
+  "nozzleProfiles": {
+    "0.4": {
+      "material": "stainless_steel",
+      "ferromagneticRisk": "low_to_moderate",
+      "lineWidthMm": 0.42,
+      "hardwareLayerHeightMm": 0.20,
+      "horizontalHoleExtraMm": 0.08,
+      "minBossWallMm": 1.25,
+      "preferredBossWallMm": 1.70,
+      "minShowSkinBehindBossMm": 1.20,
+      "sacrificialBridgeLayerMm": 0.20,
+      "clearanceDeltaMm": 0.0
+    },
+    "0.6": {
+      "material": "hardened_steel",
+      "ferromagneticRisk": "high",
+      "lineWidthMm": 0.62,
+      "hardwareLayerHeightMm": 0.24,
+      "horizontalHoleExtraMm": 0.10,
+      "minBossWallMm": 1.30,
+      "preferredBossWallMm": 1.90,
+      "minShowSkinBehindBossMm": 1.25,
+      "sacrificialBridgeLayerMm": 0.24,
+      "clearanceDeltaMm": 0.05
+    }
+  },
+  "materialOffsetsMm": {
+    "PLA": 0.0,
+    "PETG": 0.05,
+    "PETG_CF": 0.10,
+    "ASA": 0.15,
+    "ABS": 0.15
+  },
+  "clearanceHolesMm": {
+    "M2":   { "standard": 2.4, "free": 2.6 },
+    "M2.5": { "standard": 2.9, "free": 3.1 },
+    "M3":   { "standard": 3.4, "free": 3.6 },
+    "M4":   { "standard": 4.4, "free": 4.7 },
+    "M5":   { "standard": 5.4, "free": 5.7 }
+  },
+  "socketHeadCounterboresMm": {
+    "M2":   { "headDia": 3.8, "counterboreDia": 4.3, "depthFlush": 2.3, "depthPlugged": 4.0 },
+    "M2.5": { "headDia": 4.5, "counterboreDia": 5.0, "depthFlush": 2.8, "depthPlugged": 4.5 },
+    "M3":   { "headDia": 5.5, "counterboreDia": 6.1, "depthFlush": 3.3, "depthPlugged": 5.0 },
+    "M4":   { "headDia": 7.0, "counterboreDia": 7.6, "depthFlush": 4.3, "depthPlugged": 6.0 },
+    "M5":   { "headDia": 8.5, "counterboreDia": 9.2, "depthFlush": 5.3, "depthPlugged": 7.0 }
+  },
+  "plugCapRule": {
+    "diameterClearanceMm": 0.15,
+    "thicknessMm": 1.6,
+    "chamferShadowMm": 0.2
+  },
+  "heatSetInsertBossesMm": {
+    "M2":   { "insertOd": 3.6, "insertLen": 4.0, "holeDia": 3.2, "holeDepth": 5.0, "reliefDepth": 1.0, "minBossOd": 5.8, "leadInDepth": 0.5, "leadInDia": 3.7 },
+    "M2.5": { "insertOd": 4.6, "insertLen": 5.7, "holeDia": 4.0, "holeDepth": 7.0, "reliefDepth": 1.3, "minBossOd": 7.6, "leadInDepth": 0.5, "leadInDia": 4.7 },
+    "M3":   { "insertOd": 4.6, "insertLen": 5.7, "holeDia": 4.0, "holeDiaWide": 4.4, "holeDepth": 7.0, "reliefDepth": 1.3, "minBossOd": 7.6, "minBossOdWide": 8.0, "leadInDepth": 0.5, "leadInDia": 4.7 },
+    "M4":   { "insertOd": 6.3, "insertLen": 8.1, "holeDia": 5.6, "holeDepth": 9.5, "reliefDepth": 1.4, "minBossOd": 10.4, "leadInDepth": 0.5, "leadInDia": 6.4 },
+    "M5":   { "insertOd": 7.1, "insertLen": 9.5, "holeDia": 6.4, "holeDepth": 11.0, "reliefDepth": 1.5, "minBossOd": 11.2, "leadInDepth": 0.5, "leadInDia": 7.2 }
+  },
+  "captiveHexNutTrapsMm": {
+    "M2":   { "nutAf": 4.0, "nutThickness": 1.6, "pocketAf": 4.25, "pocketDepth": 2.0, "minBearingUnder": 1.2 },
+    "M2.5": { "nutAf": 5.0, "nutThickness": 2.0, "pocketAf": 5.25, "pocketDepth": 2.4, "minBearingUnder": 1.5 },
+    "M3":   { "nutAf": 5.5, "nutThickness": 2.4, "pocketAf": 5.75, "pocketDepth": 2.8, "minBearingUnder": 1.8 },
+    "M4":   { "nutAf": 7.0, "nutThickness": 3.2, "pocketAf": 7.25, "pocketDepth": 3.6, "minBearingUnder": 2.4 },
+    "M5":   { "nutAf": 8.0, "nutThickness": 4.0, "pocketAf": 8.25, "pocketDepth": 4.4, "minBearingUnder": 3.0 }
+  },
+  "squareNutSideSlotsDin562Mm": {
+    "M2":   { "nutAf": 4.0, "nutThickness": 1.2, "slotWidth": 4.25, "slotHeight": 1.6 },
+    "M2.5": { "nutAf": 5.0, "nutThickness": 1.6, "slotWidth": 5.25, "slotHeight": 2.0 },
+    "M3":   { "nutAf": 5.5, "nutThickness": 1.8, "slotWidth": 5.75, "slotHeight": 2.2 },
+    "M4":   { "nutAf": 7.0, "nutThickness": 2.2, "slotWidth": 7.25, "slotHeight": 2.6 },
+    "M5":   { "nutAf": 8.0, "nutThickness": 2.7, "slotWidth": 8.25, "slotHeight": 3.1 }
+  },
+  "embeddedN52MagnetsMm": {
+    "6x2":  { "dia": 6.0,  "thickness": 2.0, "pocketDia": 6.20,  "pocketDepth": 2.25 },
+    "6x3":  { "dia": 6.0,  "thickness": 3.0, "pocketDia": 6.20,  "pocketDepth": 3.25 },
+    "8x3":  { "dia": 8.0,  "thickness": 3.0, "pocketDia": 8.20,  "pocketDepth": 3.25 },
+    "10x3": { "dia": 10.0, "thickness": 3.0, "pocketDia": 10.20, "pocketDepth": 3.25 }
+  },
+  "magnetSafetyRules": {
+    "defaultMode": "blind_mating_press",
+    "crushRibCount": 3,
+    "crushRibProudMm": 0.15,
+    "crushRibWidthMm": 0.50,
+    "minNozzleClearanceBelowPauseMm": 0.25,
+    "minSideWallMm": 1.30,
+    "minBetweenMagnetsMm": 2.00,
+    "minBedClearanceForPlainN52HotBedMm": 5.0,
+    "hotBedThresholdC": 75.0,
+    "ferromagneticNozzleWarning": "FlashForge 5M Pro 0.6 mm / 0.8 mm hardened-steel nozzles are strongly ferromagnetic (and 0.4 mm stainless nozzles can still attract N52 magnets). Unretained drop-in pause magnets can jump onto the nozzle during travel! Default to post-print blind_mating_press pockets with 3 crush ribs (0.15 mm proud) or lock with a drop of CA glue, and keep plain N52 >= 5 mm above >= 75 C beds."
+  },
+  "alignmentPinsMm": {
+    "filament_175": { "pressDia": 1.95, "slipDia": 2.10, "depthEachSide": 5.0, "entryChamfer": 0.40 },
+    "steel_dowel_3mm": { "pressDia": 3.08, "slipDia": 3.25, "depthEachSide": 6.0, "entryChamfer": 0.40 }
+  },
+  "hideEveryScrewHeadRules": [
+    "Default: drive screws upward from the bottom or rear (non-show face) into blind heat-set inserts or captive nuts so visible exterior faces stay 100% clean.",
+    "Closing rule: close the final lid or bezel with hidden press-fit N52 magnets or a sliding dovetail so every screw sits concealed underneath.",
+    "Underside rubber-foot hide: recess bottom screw heads inside a 10-12 mm x 0.6 mm adhesive rubber-foot pocket.",
+    "Unavoidable outer screw: use depthPlugged counterbore + color-matched flush plug printed face-down on the textured PEI sheet (0.15 mm clearance, 0.2 mm chamfer).",
+    "Shear pins take load; screws and magnets only clamp: pair joints with 2x alignment pins (1.75 mm filament stub or 3 mm dowel) so shear never rides on threads or magnets.",
+    "Supportless bores: add 45 deg teardrop crowns on horizontal bores and a 1-layer sacrificial bridge above inverted counterbores so holes need zero support material."
+  ]
+}

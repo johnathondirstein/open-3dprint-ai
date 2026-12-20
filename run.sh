@@ -21,6 +21,9 @@ usage() {
 Usage:
   ./run.sh inspect-machine
   ./run.sh make designs/name.py
+  ./run.sh hardware-spec [--nozzle 0.4|0.6] [--material PLA] [--size M3] [--magnet 8x3]
+  ./run.sh hardware-coupon [out_dir] [0.4|0.6] [PLA]
+  ./run.sh inventory [list|add|weigh|deduct|selftest ...]
   ./run.sh printer-connect <ip> [--prompt]
   ./run.sh printer-status
   ./run.sh camera-snap [out.jpg]
@@ -106,6 +109,30 @@ case "$CMD" in
     require_arg "<design.py>" "${1:-}"
     require_uv
     exec nice -n 10 uv run --no-build --no-python-downloads --quiet --script "$SCRIPT_DIR/tools/make.py" "$@"
+    ;;
+
+  hardware-spec)
+    if PY="$(find_real_python3)"; then
+      exec nice -n 10 "$PY" "$SCRIPT_DIR/tools/hardware_kit.py" spec "$@"
+    fi
+    require_uv
+    exec nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 python "$SCRIPT_DIR/tools/hardware_kit.py" spec "$@"
+    ;;
+
+  hardware-coupon)
+    OUT_DIR="${1:-$SCRIPT_DIR/out/hardware_coupon}"
+    NOZZLE="${2:-0.4}"
+    MAT="${3:-PLA}"
+    require_uv
+    exec nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/tools/hardware_kit.py" coupon --out "$OUT_DIR" --nozzle "$NOZZLE" --material "$MAT"
+    ;;
+
+  inventory)
+    if PY="$(find_real_python3)"; then
+      exec nice -n 10 "$PY" "$SCRIPT_DIR/tools/filament_shelf.py" "$@"
+    fi
+    require_uv
+    exec nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 python "$SCRIPT_DIR/tools/filament_shelf.py" "$@"
     ;;
 
   inspect-machine)

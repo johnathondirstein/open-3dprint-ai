@@ -17,6 +17,15 @@ Follow the illustrated [FlashForge 5M Pro FAQ, questions 2 and 3](https://www.fl
 - **Scraping, impacts or a temperature alarm** — Stop the job at the printer. Let it cool before inspection. Check seating and calibration before retrying. Don't compensate for a loose nozzle with an offset.
 - **Uneven lines or gaps** — Compare a well-lit close-up with the sliced first layer. Check plate seating, nozzle diameter, extrusion and levelling. One photo rarely identifies a single cause.
 - **Corner lift** — Check plate cleanliness and the material's recommended bed settings. Inspect the first contact area in Preview before changing several settings at once.
-- **Airflow** — Section 5.2 of the manual describes external circulation for PLA/PETG and internal circulation for ABS/ASA. Check the selection when using third-party sliced files. Follow filament ventilation requirements.
+- **Airflow & enclosure climate** — Section 5.2 of the manual describes external circulation for PLA/PETG and internal circulation for ABS/ASA. Quick reference for the enclosed 5M Pro:
+
+| Material | Door / Top Lid | Filtration Mode | Preheat / Cooldown |
+|---|---|---|---|
+| **PLA / TPU 95A** | Open or cracked | External circulation | None |
+| **PETG** | Closed *(crack on 4 h+ prints)* | Internal HEPA / carbon | 3 min post-print |
+| **PETG-CF** *(confirmed 0.6 mm+ hardened)* | Closed | Internal HEPA / carbon | 5 min post-print |
+| **ASA / ABS** | Closed | Internal HEPA / carbon | 15 min bed preheat + 10 min post-print vent |
+
+Check the selection when using third-party sliced files and follow filament ventilation requirements.
 
 A camera can reveal large defects. It cannot establish safe operation or replace supervision.

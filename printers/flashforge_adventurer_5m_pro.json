@@ -165,5 +165,50 @@
     "tpuMate": 0.35,
     "elephantFootChamfer": 0.40
   },
+  "enclosureClimate": {
+    "PLA": {
+      "doorOrLid": "open_or_cracked",
+      "filtrationMode": "external_circulation",
+      "preheatMinutes": 0,
+      "postPrintVentMinutes": 0,
+      "note": "Keep top lid or front door cracked with external circulation on to reduce PLA heat creep."
+    },
+    "PETG": {
+      "doorOrLid": "closed_or_cracked_on_long_prints",
+      "filtrationMode": "internal_hepa_carbon",
+      "preheatMinutes": 0,
+      "postPrintVentMinutes": 3,
+      "note": "Closed with HEPA/carbon keeps drafts off corners; crack lid if chamber gets hot on long prints."
+    },
+    "PETG_CF": {
+      "doorOrLid": "closed",
+      "filtrationMode": "internal_hepa_carbon",
+      "preheatMinutes": 0,
+      "postPrintVentMinutes": 5,
+      "note": "Closed + HEPA 13/carbon captures fine particles; requires confirmed 0.6 mm+ hardened steel nozzle."
+    },
+    "TPU_95A": {
+      "doorOrLid": "open_or_cracked",
+      "filtrationMode": "external_circulation",
+      "preheatMinutes": 0,
+      "postPrintVentMinutes": 0,
+      "note": "Keep chamber cool so soft 95A filament feeds cleanly."
+    },
+    "ASA": {
+      "doorOrLid": "closed",
+      "filtrationMode": "internal_hepa_carbon",
+      "preheatMinutes": 15,
+      "postPrintVentMinutes": 10,
+      "note": "Preheat bed 15 min with doors shut; keep doors closed 10 min post-print while HEPA/carbon vents VOCs."
+    },
+    "ABS": {
+      "doorOrLid": "closed",
+      "filtrationMode": "internal_hepa_carbon",
+      "preheatMinutes": 15,
+      "postPrintVentMinutes": 10,
+      "note": "Preheat bed 15 min with doors shut; keep doors closed 10 min post-print while HEPA/carbon vents VOCs."
+    }
+  },
+  "hardwareSpecFile": "printers/hardware_spec_ad5m.json",
   "spoolCapGrams": 880.0
 }

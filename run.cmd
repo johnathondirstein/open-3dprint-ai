@@ -4,7 +4,7 @@ rem Windows 10/11. No policy changes, downloads or printer access for inspection
 set "OPEN3D_ROOT=%~dp0"
 set "OPEN3D_PYTHON="
 if "%~1"=="" goto usage
-for %%C in (inspect-machine printer-status printer-selftest camera-snap demo selftest) do if /i "%~1"=="%%C" goto discover
+for %%C in (inspect-machine hardware-spec hardware-coupon inventory printer-status printer-selftest camera-snap demo selftest) do if /i "%~1"=="%%C" goto discover
 if "%~2"=="" goto usage
 if /i "%~1"=="make" goto make
 if /i "%~1"=="flash" goto flash
@@ -12,7 +12,8 @@ if /i "%~1"=="preview" if "%~3"=="" goto usage
 for %%C in (printer-connect solve audit-gcode audit-3mf preview python) do if /i "%~1"=="%%C" goto discover
 :usage
 echo Usage: run.cmd make designs\name.py ^| flash out\name\v1\01-name.stl 1>&2
-echo        run.cmd inspect-machine ^| solve spec.json ^| audit-gcode file.gcode [material] [printer.json] [options] 1>&2
+echo        run.cmd inspect-machine ^| hardware-spec [options] ^| hardware-coupon [folder] [0.4^|0.6] [PLA] ^| inventory [list^|add^|weigh^|deduct^|selftest] 1>&2
+echo        run.cmd solve spec.json ^| audit-gcode file.gcode [material] [printer.json] [options] 1>&2
 echo        run.cmd printer-connect ip [--prompt] ^| printer-status ^| camera-snap [file.jpg] ^| printer-selftest 1>&2
 echo        run.cmd demo [folder] ^| audit-3mf folder ^| preview model.3mf image.png ^| selftest ^| python script.py 1>&2
 exit /b 2

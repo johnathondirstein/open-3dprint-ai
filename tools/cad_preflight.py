@@ -147,7 +147,15 @@ def solve_snap_fit(item: dict[str, Any], mat: dict[str, Any]) -> dict[str, Any]:
 def solve_flow(item: dict[str, Any], printer: dict[str, Any], mat: dict[str, Any]) -> dict[str, Any]:
     """Stadium cross-section volumetric flow with 1.35x Arachne widening + active-nozzle hardware guard."""
     name = item["name"]
-    active_key = str(printer["activeNozzleMm"])
+    raw_active = printer.get("activeNozzleMm")
+    if raw_active is None:
+        return {
+            "check": f"flow:{name}",
+            "passed": False,
+            "error": "nozzle_unknown",
+            "hint": "Confirm which quick-swap nozzle (0.4 or 0.6 mm) is physically installed before slicing.",
+        }
+    active_key = str(raw_active)
     req_key = str(item.get("nozzleMm", active_key))
     swap_confirmed = item.get("nozzleSwapConfirmed") is True
     nozzle_matches_installed = (req_key == active_key) or swap_confirmed
@@ -180,6 +188,38 @@ def solve_flow(item: dict[str, Any], printer: dict[str, Any], mat: dict[str, Any
     }
 
 
+def solve_hardware(item: dict[str, Any], printer: dict[str, Any], mat: dict[str, Any]) -> dict[str, Any]:
+    """Validates hidden M2-M5 fastener & N52 magnet safety (ferromagnetic nozzle + hot-bed demagnetization)."""
+    name = item["name"]
+    kind = str(item.get("kind", "magnet")).lower()
+    issues: list[str] = []
+
+    if kind == "magnet":
+        mode = str(item.get("mode", "blind_mating_press")).lower()
+        retained = bool(item.get("hasCrushRibs", False)) or bool(item.get("usesCaGlue", False))
+        bed_c = float(mat.get("bedC", 60.0))
+        z_above_bed = float(item.get("heightAboveBedMm", 10.0))
+        if mode == "pause_embed" and not retained:
+            issues.append(
+                "Unretained pause_embed magnet risks jumping onto the 5M Pro nozzle; use blind_mating_press or add crush ribs + CA glue"
+            )
+        if bed_c >= 75.0 and z_above_bed < 5.0 and not bool(item.get("highTempGrade", False)):
+            issues.append(
+                f"Plain N52 magnet at Z={z_above_bed:.1f} mm over {bed_c:.0f} C bed risks demagnetization (keep >= 5.0 mm above >= 75 C bed)"
+            )
+    elif kind in ("screw", "insert"):
+        min_skin = float(item.get("showSkinBehindBossMm", 1.2))
+        if min_skin < 1.2:
+            issues.append(f"Show skin behind blind boss ({min_skin:.2f} mm) is below 1.20 mm minimum")
+
+    return {
+        "check": f"hardware:{name}",
+        "passed": len(issues) == 0,
+        "kind": kind,
+        "issues": issues,
+    }
+
+
 def solve_stability(item: dict[str, Any]) -> dict[str, Any]:
     """Tip-over margin under lateral push at height h_push with base support radius R_base."""
     name = item["name"]
@@ -200,12 +240,40 @@ def solve_stability(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def solve_spool_budget(item: dict[str, Any], printer: dict[str, Any]) -> dict[str, Any]:
+def _lookup_shelf_grams(spool_id: str, shelf_path: Path | None) -> float | None:
+    if shelf_path is None or not shelf_path.exists():
+        return None
+    try:
+        data = _load_json(shelf_path)
+    except Exception:
+        return None
+    target = spool_id.strip().lower()
+    for sp in data.get("spools", []):
+        if str(sp.get("id", "")).strip().lower() == target and sp.get("remainingG") is not None:
+            return float(sp["remainingG"])
+    return None
+
+
+def solve_spool_budget(
+    item: dict[str, Any],
+    printer: dict[str, Any],
+    shelf_path: Path | None = None,
+) -> dict[str, Any]:
     """Retry-inclusive spool budget: m_prod + m_coupon + max(m_plate) <= min(cap, available)."""
     spool_id = item["spoolId"]
     plates_g = [float(x) for x in item["productionPlatesG"]]
     coupons_g = [float(x) for x in item.get("couponPlatesG", [])]
-    avail_g = float(item.get("availableSpoolG", 1000.0))
+    source = "spec_default"
+    if "availableSpoolG" in item and item["availableSpoolG"] is not None:
+        avail_g = float(item["availableSpoolG"])
+        source = "spec"
+    else:
+        shelf_g = _lookup_shelf_grams(spool_id, shelf_path)
+        if shelf_g is not None:
+            avail_g = shelf_g
+            source = "filament_shelf"
+        else:
+            avail_g = 1000.0
     cap_g = min(float(printer.get("spoolCapGrams", 880.0)), avail_g)
 
     prod_sum = sum(plates_g)
@@ -219,14 +287,17 @@ def solve_spool_budget(item: dict[str, Any], printer: dict[str, Any]) -> dict[st
         "couponG": round(coupon_sum, 1),
         "heaviestPlateRetryG": round(retry_g, 1),
         "retryInclusiveTotalG": round(required_g, 1),
+        "availableSpoolG": round(avail_g, 1),
+        "availableSource": source,
         "capG": round(cap_g, 1),
         "slackG": round(cap_g - required_g, 1),
     }
 
 
-def run_solve(spec_path: Path, printer_path: Path) -> dict[str, Any]:
+def run_solve(spec_path: Path, printer_path: Path, shelf_path: Path | None = None) -> dict[str, Any]:
     spec = _load_json(spec_path)
     printer = _load_printer(printer_path)
+    default_shelf = shelf_path if shelf_path is not None else (Path(__file__).resolve().parents[1] / "my_filament_shelf.json")
     results: list[dict[str, Any]] = []
 
     for b in spec.get("beams", []):
@@ -238,10 +309,13 @@ def run_solve(spec_path: Path, printer_path: Path) -> dict[str, Any]:
     for fl in spec.get("flows", []):
         _, mat = _resolve_material(printer, fl.get("material", "PLA"))
         results.append(solve_flow(fl, printer, mat))
+    for hw in spec.get("hardware", []):
+        _, mat = _resolve_material(printer, hw.get("material", "PLA"))
+        results.append(solve_hardware(hw, printer, mat))
     for st in spec.get("stability", []):
         results.append(solve_stability(st))
     for sp in spec.get("spools", []):
-        results.append(solve_spool_budget(sp, printer))
+        results.append(solve_spool_budget(sp, printer, shelf_path=default_shelf))
 
     return {
         "stage": "solve",
@@ -417,6 +491,23 @@ def _aabb_overlap(b1: tuple[float, ...], b2: tuple[float, ...], tol: float = 0.0
     )
 
 
+def _find_aabb_overlap_pairs(parts: list[dict[str, Any]], tol: float = 0.0) -> list[tuple[int, int]]:
+    """Sweep-and-prune sorted-X broadphase to skip non-overlapping part pairs quickly."""
+    order = sorted(range(len(parts)), key=lambda idx: parts[idx]["bbox"][0])
+    pairs: list[tuple[int, int]] = []
+    for pos_a in range(len(order)):
+        ia = order[pos_a]
+        ba = parts[ia]["bbox"]
+        for pos_b in range(pos_a + 1, len(order)):
+            ib = order[pos_b]
+            bb = parts[ib]["bbox"]
+            if bb[0] > ba[3] + tol:
+                break
+            if _aabb_overlap(ba, bb, tol=tol):
+                pairs.append((ia, ib) if ia < ib else (ib, ia))
+    return pairs
+
+
 def check_gravity_support(parts: list[dict[str, Any]], gap_tol_mm: float = 0.15) -> tuple[bool, list[str]]:
     """Checks every part either rests on Z=0 or directly contacts another supported part below it."""
     ordered = sorted(parts, key=lambda p: p["bbox"][2])
@@ -498,25 +589,26 @@ def run_audit_3mf(
 
     checks: list[dict[str, Any]] = []
 
+    # Single-parse 3MF cache: parse every archive ONCE (halves CPU & RAM on lightweight laptops)
+    parsed_cache: dict[Path, tuple[list[dict[str, Any]], bool, str]] = {}
     bad_spec = []
     for p in all_3mfs:
-        _, ok_r, det = load_3mf_parts(p)
-        if not ok_r:
-            bad_spec.append(f"{p.name}: {det}")
+        parsed = load_3mf_parts(p)
+        parsed_cache[p] = parsed
+        if not parsed[1]:
+            bad_spec.append(f"{p.name}: {parsed[2]}")
     checks.append({"check": "3mf_core_spec_compliance", "passed": len(bad_spec) == 0, "failures": bad_spec})
 
     if asm_files:
-        asm_parts, _, _ = load_3mf_parts(asm_files[0])
+        asm_parts, _, _ = parsed_cache[asm_files[0]]
         bad_wt = [p["name"] for p in asm_parts if p["manifold"].status() != m3d.Error.NoError or p["manifold"].volume() <= 0]
         checks.append({"check": "assembled_watertight", "passed": len(asm_parts) > 0 and len(bad_wt) == 0, "count": len(asm_parts), "bad": bad_wt})
 
         cols = []
-        for i in range(len(asm_parts)):
-            for j in range(i + 1, len(asm_parts)):
-                if _aabb_overlap(asm_parts[i]["bbox"], asm_parts[j]["bbox"]):
-                    ov = (asm_parts[i]["manifold"] ^ asm_parts[j]["manifold"]).volume()
-                    if ov > 1e-3:
-                        cols.append(f"{asm_parts[i]['name']} x {asm_parts[j]['name']} ({ov:.3f} mm3)")
+        for i, j in _find_aabb_overlap_pairs(asm_parts):
+            ov = (asm_parts[i]["manifold"] ^ asm_parts[j]["manifold"]).volume()
+            if ov > 1e-3:
+                cols.append(f"{asm_parts[i]['name']} x {asm_parts[j]['name']} ({ov:.3f} mm3)")
         checks.append({"check": "assembled_zero_collisions", "passed": len(cols) == 0, "collisions": cols})
 
         grav_ok, floating = check_gravity_support(asm_parts)
@@ -530,7 +622,7 @@ def run_audit_3mf(
     if not plate_files:
         bad_plate_wt.append("no printable plate .3mf files found")
     for pf in plate_files:
-        parts, _, _ = load_3mf_parts(pf)
+        parts, _, _ = parsed_cache[pf]
         if not parts:
             bad_plate_wt.append(f"{pf.name}: zero mesh parts")
             continue
@@ -549,12 +641,10 @@ def run_audit_3mf(
             n_bad, max_ang = count_bad_overhangs(p["verts"], p["tris"], max_overhang_deg)
             if n_bad > 0:
                 bad_overhangs.append(f"{pf.name}/{p['name']}: {n_bad} tris > {max_overhang_deg} deg (max {max_ang} deg)")
-        for i in range(len(parts)):
-            for j in range(i + 1, len(parts)):
-                if _aabb_overlap(parts[i]["bbox"], parts[j]["bbox"]):
-                    ov = (parts[i]["manifold"] ^ parts[j]["manifold"]).volume()
-                    if ov > 1e-3:
-                        bad_bed_cols.append(f"{pf.name}: {parts[i]['name']} x {parts[j]['name']} ({ov:.2f} mm3)")
+        for i, j in _find_aabb_overlap_pairs(parts):
+            ov = (parts[i]["manifold"] ^ parts[j]["manifold"]).volume()
+            if ov > 1e-3:
+                bad_bed_cols.append(f"{pf.name}: {parts[i]['name']} x {parts[j]['name']} ({ov:.2f} mm3)")
 
     checks.append({"check": "plates_watertight", "passed": len(bad_plate_wt) == 0, "plateCount": len(plate_files), "bad": bad_plate_wt})
     checks.append({"check": "plates_bed_bounds", "passed": len(bad_bounds) == 0, "safeBoundsMm": sb, "bad": bad_bounds})
@@ -879,6 +969,44 @@ def run_selftest() -> dict[str, Any]:
         g_fast.write_text("M104 S215\nM140 S60\nM83\nG90\nG1 X50 Y50 Z0.2\nG1 X100 Y50 E0.5 F42000\n", encoding="utf-8")
         rec("gcode_excessive_speed_blocked", not run_audit_gcode(g_fast, pro_path, "PLA", nozzle_mm=0.4)["ok"])
 
+        # 10. Shelf-backed spool budget integration
+        shelf_file = tdir / "shelf.json"
+        shelf_file.write_text(json.dumps({"schemaVersion": 1, "spools": [{"id": "pla-black", "remainingG": 300.0}]}), encoding="utf-8")
+        sp_shelf_fail = solve_spool_budget({"spoolId": "pla-black", "productionPlatesG": [220], "couponPlatesG": [15]}, p_pro, shelf_path=shelf_file)
+        sp_shelf_pass = solve_spool_budget({"spoolId": "pla-black", "productionPlatesG": [120], "couponPlatesG": [15]}, p_pro, shelf_path=shelf_file)
+        rec("spool_shelf_blocks_short_roll", not sp_shelf_fail["passed"] and sp_shelf_fail["availableSource"] == "filament_shelf")
+        rec("spool_shelf_passes_sufficient_roll", sp_shelf_pass["passed"] and sp_shelf_pass["availableSource"] == "filament_shelf")
+
+    # 11. Hidden hardware & ferromagnetic magnet safety guards + nozzle_unknown fail-closed
+    hw_loose = solve_hardware({"name": "loose_mag", "kind": "magnet", "mode": "pause_embed"}, p_pro, pla)
+    hw_hot = solve_hardware({"name": "hot_mag", "kind": "magnet", "mode": "blind_mating_press", "heightAboveBedMm": 2.0}, p_pro, petg)
+    hw_ok = solve_hardware({"name": "press_mag", "kind": "magnet", "mode": "blind_mating_press", "hasCrushRibs": True, "heightAboveBedMm": 8.0}, p_pro, petg)
+    rec("hardware_loose_pause_magnet_blocked", not hw_loose["passed"])
+    rec("hardware_hot_bed_n52_blocked", not hw_hot["passed"])
+    rec("hardware_blind_press_magnet_passes", hw_ok["passed"])
+
+    p_no_nozzle = {**p_pro, "activeNozzleMm": None}
+    f_unknown = solve_flow({"name": "nozzle_unset", "lineWidthMm": 0.42, "layerHeightMm": 0.20, "speedMmS": 80}, p_no_nozzle, pla)
+    rec("flow_unknown_nozzle_fails_closed", not f_unknown["passed"] and f_unknown.get("error") == "nozzle_unknown")
+
+    # 12. Hardware spec covers both 0.4 & 0.6 mm + mirrored SKILL.md parity + ready_to_print passes audit
+    repo_root = Path(__file__).resolve().parents[1]
+    hw_spec = _load_json(repo_root / "printers" / "hardware_spec_ad5m.json")
+    rec("hardware_spec_04_and_06_present", "0.4" in hw_spec.get("nozzleProfiles", {}) and "0.6" in hw_spec.get("nozzleProfiles", {}))
+
+    s_agents = (repo_root / ".agents/skills/cad-print-preflight/SKILL.md").read_bytes()
+    s_gemini = (repo_root / ".gemini/skills/cad-print-preflight/SKILL.md").read_bytes()
+    rec("mirrored_skill_files_byte_identical", s_agents == s_gemini)
+
+    rtp_dir = repo_root / "examples" / "ready_to_print"
+    rtp_audit = run_audit_3mf(rtp_dir, pro_path)
+    max_rtp_tris = 0
+    for f3 in sorted(rtp_dir.glob("*.3mf")):
+        pts, _, _ = load_3mf_parts(f3)
+        for pt in pts:
+            max_rtp_tris = max(max_rtp_tris, int(len(pt["tris"])))
+    rec("ready_to_print_starter_pack_passes_audit", rtp_audit["ok"] and max_rtp_tris <= 25000, f"maxTris={max_rtp_tris}")
+
     passed = sum(1 for t in tests if t["ok"])
     return {"ok": passed == len(tests), "passed": passed, "total": len(tests), "tests": tests}
 
@@ -890,6 +1018,7 @@ def main() -> int:
     p_solve = sub.add_parser("solve", help="Stage 1: Pre-CAD analytical physics solver")
     p_solve.add_argument("--spec", type=Path, required=True)
     p_solve.add_argument("--printer", type=Path, required=True)
+    p_solve.add_argument("--shelf", type=Path, default=None, help="Optional filament shelf JSON")
 
     p_3mf = sub.add_parser("audit-3mf", help="Stage 2: 3MF Core Spec, bounds, overhang, collision & assembly check")
     p_3mf.add_argument("--project-dir", type=Path, required=True)
@@ -908,7 +1037,7 @@ def main() -> int:
 
     args = ap.parse_args()
     if args.cmd == "solve":
-        out = run_solve(args.spec, args.printer)
+        out = run_solve(args.spec, args.printer, shelf_path=args.shelf)
     elif args.cmd == "audit-3mf":
         out = run_audit_3mf(args.project_dir, args.printer, args.brim_mm, args.max_overhang_deg)
     elif args.cmd == "audit-gcode":

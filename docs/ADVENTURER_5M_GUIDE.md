@@ -28,6 +28,14 @@ These are design options. Physical fit, finish and reliable pause behaviour depe
 - **Surface quality** — Duplicate the project. Rotate the part to put the show face against the plate if its texture is desirable. Compare seam placement, overhangs and support contact. If rotating just moves the damage, split it along an existing edge. See [designing for FDM](https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135).
 - **Strength** — Mark where the load enters and where the last part cracked. Compare a flat orientation for a bending tab against the current one. Consider a radius or a rib at the root. Recheck clearances and assembly order. A geometry check can't certify load capacity.
 - **Time and material** — Save the original slice, change one thing, then compare grams, time, top surfaces and thin walls. Try orientation or a smaller support area before cutting wall thickness. [Orca's volumetric limit](https://github.com/OrcaSlicer/OrcaSlicer/wiki/material_volumetric_speed_limitation) depends on the filament profile. Raising a speed field may make little difference.
+- **Stronger, cleaner joints** — For enclosures, lids or brackets that see load or repeat opening, hidden M2–M5 screws (bottom/rear entry into brass inserts or captive nuts) and post-print crush-ribbed N52 magnets beat fragile plastic clasps. See [the hidden hardware guide](HIDDEN_HARDWARE_GUIDE.md) and the ready-to-print `examples/ready_to_print/02_AD5M_Hardware_Coupon.stl`.
+
+## Importing 256 mm MakerWorld / Printables files onto a 220 mm bed
+
+Many downloaded `.3mf` projects target 256 mm multi-colour beds:
+- **Split plates instead of scaling down** — scaling shrinks screw bores, magnet pockets and sliding joints. Move parts onto separate 220 mm plates at 100% scale.
+- **Match the physical nozzle** — re-select the actual 0.4 mm or 0.6 mm 5M Pro preset rather than keeping the download's machine profile.
+- **Strip prime towers and check designer supports** — remove multi-nozzle wipe towers, split accent pieces onto separate single-colour plates (or verify an actual `M25` pause for flat raised text), and inspect imported support/infill settings in Preview.
 
 ## Which settings are facts?
 

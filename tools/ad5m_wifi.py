@@ -114,7 +114,11 @@ def fetch_http_detail(
     cur_layer = detail.get("printLayer", detail.get("currentLayer"))
     tot_layer = detail.get("targetPrintLayer", detail.get("totalLayers"))
 
-    return {
+    chamber_c = detail.get("chamberTemp", detail.get("cavityTemp"))
+    ext_fan = detail.get("externalFanStatus", detail.get("coolingFanSpeed"))
+    int_fan = detail.get("internalFanStatus", detail.get("chamberFanSpeed"))
+
+    result: dict[str, Any] = {
         "protocol": "http_8898",
         "status": detail.get("status"),
         "machineName": detail.get("name"),
@@ -129,6 +133,13 @@ def fetch_http_detail(
         "cameraStreamUrl": detail.get("cameraStreamUrl"),
         "errorCode": detail.get("errorCode"),
     }
+    if chamber_c is not None:
+        result["chamberTempC"] = float(chamber_c)
+    if ext_fan is not None:
+        result["externalFanStatus"] = ext_fan
+    if int_fan is not None:
+        result["internalFanStatus"] = int_fan
+    return result
 
 
 def _tcp_exchange(sock: socket.socket, cmd: str, timeout: float = 2.0) -> str:
