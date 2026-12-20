@@ -28,7 +28,7 @@ Usage:
   ./run.sh printer-status
   ./run.sh camera-snap [out.jpg]
   ./run.sh printer-selftest
-  ./run.sh solve <spec.json> [printer.json]
+  ./run.sh solve <spec.json> [printer.json] [--shelf shelf.json]
   ./run.sh audit-gcode <plate.gcode> [material] [printer.json] [--origin center|corner] [--nozzle-mm mm]
   ./run.sh audit-3mf <out_dir> [printer.json]
   ./run.sh preview <assembled.3mf> <out.png>
@@ -61,6 +61,13 @@ find_real_python3() {
   if command -v python3 >/dev/null 2>&1; then
     command -v python3
     return 0
+  fi
+  if command -v uv >/dev/null 2>&1; then
+    local uv_py
+    if uv_py="$(uv python find --offline --no-python-downloads 3.12 2>/dev/null)" && [[ -x "$uv_py" ]]; then
+      echo "$uv_py"
+      return 0
+    fi
   fi
   return 1
 }
@@ -216,12 +223,17 @@ EOF
   solve)
     require_arg "<spec.json>" "${1:-}"
     SPEC="$1"
-    PRINTER="${2:-$PRINTER_DEFAULT}"
+    shift
+    PRINTER="$PRINTER_DEFAULT"
+    if [[ $# -gt 0 && "${1:-}" != -* ]]; then
+      PRINTER="$1"
+      shift
+    fi
     if PY="$(find_real_python3)"; then
-      exec nice -n 10 "$PY" "$SCRIPT_DIR/tools/cad_preflight.py" solve --spec "$SPEC" --printer "$PRINTER"
+      exec nice -n 10 "$PY" "$SCRIPT_DIR/tools/cad_preflight.py" solve --spec "$SPEC" --printer "$PRINTER" "$@"
     fi
     require_uv
-    exec nice -n 10 uv run --quiet --no-build --python 3.12 python "$SCRIPT_DIR/tools/cad_preflight.py" solve --spec "$SPEC" --printer "$PRINTER"
+    exec nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 python "$SCRIPT_DIR/tools/cad_preflight.py" solve --spec "$SPEC" --printer "$PRINTER" "$@"
     ;;
 
   audit-gcode)
@@ -233,15 +245,20 @@ EOF
       exec nice -n 10 "$PY" "$SCRIPT_DIR/tools/cad_preflight.py" audit-gcode --gcode "$GCODE" --material "$MAT" --printer "$PRINTER" "${@:4}"
     fi
     require_uv
-    exec nice -n 10 uv run --quiet --no-build --python 3.12 python "$SCRIPT_DIR/tools/cad_preflight.py" audit-gcode --gcode "$GCODE" --material "$MAT" --printer "$PRINTER" "${@:4}"
+    exec nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 python "$SCRIPT_DIR/tools/cad_preflight.py" audit-gcode --gcode "$GCODE" --material "$MAT" --printer "$PRINTER" "${@:4}"
     ;;
 
   audit-3mf)
     require_arg "<out_dir>" "${1:-}"
     DIR="$1"
-    PRINTER="${2:-$PRINTER_DEFAULT}"
+    shift
+    PRINTER="$PRINTER_DEFAULT"
+    if [[ $# -gt 0 && "${1:-}" != -* ]]; then
+      PRINTER="$1"
+      shift
+    fi
     require_uv
-    exec nice -n 10 uv run --quiet --no-build --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/tools/cad_preflight.py" audit-3mf --project-dir "$DIR" --printer "$PRINTER"
+    exec nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/tools/cad_preflight.py" audit-3mf --project-dir "$DIR" --printer "$PRINTER" "$@"
     ;;
 
   preview)
@@ -250,26 +267,26 @@ EOF
     INP="$1"
     OUT="$2"
     require_uv
-    exec nice -n 10 uv run --quiet --no-build --python 3.12 --with "numpy>=1.26,<3" --with "matplotlib>=3.8,<4" python "$SCRIPT_DIR/tools/render_preview.py" --input "$INP" --out "$OUT"
+    exec nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 --with "numpy>=1.26,<3" --with "matplotlib>=3.8,<4" python "$SCRIPT_DIR/tools/render_preview.py" --input "$INP" --out "$OUT"
     ;;
 
   demo)
     OUT_DIR="${1:-$SCRIPT_DIR/out/ad5m_demo}"
     require_uv
-    nice -n 10 uv run --quiet --no-build --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/examples/ad5m_fit_coupon_and_snap_box.py" --out "$OUT_DIR"
-    nice -n 10 uv run --quiet --no-build --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/tools/cad_preflight.py" audit-3mf --project-dir "$OUT_DIR" --printer "$PRINTER_DEFAULT"
+    nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/examples/ad5m_fit_coupon_and_snap_box.py" --out "$OUT_DIR"
+    nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/tools/cad_preflight.py" audit-3mf --project-dir "$OUT_DIR" --printer "$PRINTER_DEFAULT"
     echo "DEMO_COMPLETE: Review $OUT_DIR/AD5M_DropIn_Organizer_Assembled.3mf before slicing the individual plates."
     ;;
 
   selftest)
     require_uv
-    exec nice -n 10 uv run --quiet --no-build --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/tools/cad_preflight.py" selftest "$@"
+    exec nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$SCRIPT_DIR/tools/cad_preflight.py" selftest "$@"
     ;;
 
   python)
     require_arg "<script.py>" "${1:-}"
     require_uv
-    exec nice -n 10 uv run --quiet --no-build --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$@"
+    exec nice -n 10 uv run --quiet --no-build --no-python-downloads --python 3.12 --with "numpy>=1.26,<3" --with "manifold3d>=2.5,<4" python "$@"
     ;;
 
   *)

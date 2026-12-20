@@ -38,7 +38,9 @@ def main(cmd: str, *args: str) -> int:
     if cmd == "camera-snap":
         return run(sys.executable, WIFI, "camera", *(["--out", args[0]] if args else []))
     if cmd == "solve":
-        return run(sys.executable, CAD, cmd, "--spec", args[0], "--printer", args[1] if len(args) > 1 else PROFILE)
+        if len(args) > 1 and not args[1].startswith("-"):
+            return run(sys.executable, CAD, cmd, "--spec", args[0], "--printer", args[1], *args[2:])
+        return run(sys.executable, CAD, cmd, "--spec", args[0], "--printer", PROFILE, *args[1:])
     if cmd == "audit-gcode":
         return run(sys.executable, CAD, cmd, "--gcode", args[0], "--material",
                    args[1] if len(args) > 1 else "PLA", "--printer",
@@ -69,7 +71,9 @@ def main(cmd: str, *args: str) -> int:
         mat = args[2] if len(args) > 2 else "PLA"
         return run(*runtime, HW, "coupon", "--out", folder, "--nozzle", nozzle, "--material", mat)
     if cmd == "audit-3mf":
-        return run(*runtime, CAD, cmd, "--project-dir", args[0], "--printer", args[1] if len(args) > 1 else PROFILE)
+        if len(args) > 1 and not args[1].startswith("-"):
+            return run(*runtime, CAD, cmd, "--project-dir", args[0], "--printer", args[1], *args[2:])
+        return run(*runtime, CAD, cmd, "--project-dir", args[0], "--printer", PROFILE, *args[1:])
     return 2
 
 

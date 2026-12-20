@@ -13,7 +13,7 @@ for %%C in (printer-connect solve audit-gcode audit-3mf preview python) do if /i
 :usage
 echo Usage: run.cmd make designs\name.py ^| flash out\name\v1\01-name.stl 1>&2
 echo        run.cmd inspect-machine ^| hardware-spec [options] ^| hardware-coupon [folder] [0.4^|0.6] [PLA] ^| inventory [list^|add^|weigh^|deduct^|selftest] 1>&2
-echo        run.cmd solve spec.json ^| audit-gcode file.gcode [material] [printer.json] [options] 1>&2
+echo        run.cmd solve spec.json [printer.json] [--shelf shelf.json] ^| audit-gcode file.gcode [material] [printer.json] [options] 1>&2
 echo        run.cmd printer-connect ip [--prompt] ^| printer-status ^| camera-snap [file.jpg] ^| printer-selftest 1>&2
 echo        run.cmd demo [folder] ^| audit-3mf folder ^| preview model.3mf image.png ^| selftest ^| python script.py 1>&2
 exit /b 2
@@ -36,6 +36,7 @@ exit /b %errorlevel%
 rem Skip Microsoft Store execution aliases. Only try interpreters on PATH or in a standard user install.
 for /f "delims=" %%P in ('where.exe "$PATH:python.exe" "$PATH:python3.exe" 2^>nul ^| findstr.exe /i /v /l "WindowsApps"') do if not defined OPEN3D_PYTHON call :probe "%%P"
 if defined LOCALAPPDATA for /d %%D in ("%LOCALAPPDATA%\Programs\Python\Python3*" "%LOCALAPPDATA%\Python\pythoncore-*") do if not defined OPEN3D_PYTHON if exist "%%D\python.exe" call :probe "%%D\python.exe"
+if not defined OPEN3D_PYTHON call :probe_uv
 if /i "%~1"=="inspect-machine" goto inspect
 if not defined OPEN3D_PYTHON (
     echo No usable Python 3.9+ found. Use your slicer and the browser guide in README.md. Nothing was installed. 1>&2
@@ -43,6 +44,11 @@ if not defined OPEN3D_PYTHON (
 )
 "%OPEN3D_PYTHON%" "%~dp0tools\windows_cli.py" %*
 exit /b %errorlevel%
+
+:probe_uv
+where.exe "$PATH:uv.exe" >nul 2>&1 || exit /b 0
+for /f "delims=" %%P in ('uv.exe python find --offline --no-python-downloads 3.12 2^>nul') do if not defined OPEN3D_PYTHON call :probe "%%P"
+exit /b 0
 
 :probe
 "%~1" -I -S -c "import sys;sys.exit(sys.version_info < (3,9))" >nul 2>&1

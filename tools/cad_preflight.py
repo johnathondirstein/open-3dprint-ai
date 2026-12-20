@@ -208,9 +208,11 @@ def solve_hardware(item: dict[str, Any], printer: dict[str, Any], mat: dict[str,
                 f"Plain N52 magnet at Z={z_above_bed:.1f} mm over {bed_c:.0f} C bed risks demagnetization (keep >= 5.0 mm above >= 75 C bed)"
             )
     elif kind in ("screw", "insert"):
-        min_skin = float(item.get("showSkinBehindBossMm", 1.2))
-        if min_skin < 1.2:
-            issues.append(f"Show skin behind blind boss ({min_skin:.2f} mm) is below 1.20 mm minimum")
+        nozzle_mm = float(item.get("nozzleMm", printer.get("activeNozzleMm") or 0.4))
+        req_skin = 1.6 if nozzle_mm >= 0.6 else 1.2
+        min_skin = float(item.get("showSkinBehindBossMm", req_skin))
+        if min_skin < req_skin:
+            issues.append(f"Show skin behind blind boss ({min_skin:.2f} mm) is below {req_skin:.2f} mm minimum for {nozzle_mm:.1f} mm nozzle")
 
     return {
         "check": f"hardware:{name}",

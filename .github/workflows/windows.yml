@@ -31,3 +31,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\run.cmd preview "out\demo folder\AD5M_DropIn_Organizer_Assembled.3mf" out\preview.png
           if ($LASTEXITCODE -or !(Test-Path out\preview.png)) { throw "Preview failed" }
+          .\run.cmd hardware-coupon "out\hw coupon" 0.6 PETG
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\run.cmd audit-3mf "out\hw coupon"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

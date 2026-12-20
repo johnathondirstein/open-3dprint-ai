@@ -25,7 +25,7 @@ FlashForge's **`0.6 mm` / `0.8 mm` hardened-steel nozzles are strongly ferromagn
 ---
 
 ## Calibrate Once in 10 Minutes (Zero Python Needed!)
-Drag **[`examples/ready_to_print/02_AD5M_Hardware_Coupon.stl`](../examples/ready_to_print/02_AD5M_Hardware_Coupon.stl)** straight into FlashPrint 5 / Orca-FlashForge / Flash Studio Desktop:
+Drag **[`examples/ready_to_print/02_AD5M_Hardware_Coupon.stl`](../examples/ready_to_print/02_AD5M_Hardware_Coupon.stl)** straight into Flash Studio Desktop (or Orca-FlashForge / FlashPrint 5):
 - **Row 1 (1–4 raised dots):** `M2 / M3 / M4 / M5` blind heat-set insert pockets
 - **Row 2:** `M2 / M3 / M4 / M5` DIN 912 screw clearance bores + flush counterbores
 - **Row 3:** `M3` captive hex nut trap + `6×3`, `8×3`, `10×3 mm` crush-ribbed N52 magnet pockets

@@ -209,6 +209,60 @@ def magnet_pocket_cutter(
     return pocket
 
 
+def heat_set_insert_cutter(
+    size: str = "M3",
+    nozzle_mm: str = "0.4",
+    material: str = "PLA",
+    extra_clearance_mm: float = 0.0,
+    depth_mm: float | None = None,
+):
+    """Returns a blind vertical heat-set insert pocket cutter with 0.5 mm 45-deg lead-in (open upward at +Z, 0 deg overhang)."""
+    _, m3d = _import_mesh_libs()
+    spec = load_hardware_spec()
+    _, delta = _effective_delta(spec, nozzle_mm, material)
+    s_key = size.upper()
+    hs = spec["heatSetInsertBossesMm"][s_key]
+    segs = int(spec["circleMinSegments"])
+
+    hole_r = (float(hs["holeDia"]) + delta + extra_clearance_mm) * 0.5
+    lead_r = (float(hs["leadInDia"]) + delta + extra_clearance_mm) * 0.5
+    lead_d = float(hs["leadInDepth"])
+    depth = float(depth_mm) if depth_mm is not None else float(hs["holeDepth"])
+
+    bore = m3d.Manifold.cylinder(depth + 0.4, hole_r, hole_r, segs)
+    lead = m3d.Manifold.cylinder(lead_d + 0.4, hole_r, lead_r, segs).translate([0.0, 0.0, depth - lead_d])
+    return bore + lead
+
+
+def counterbore_screw_cutter(
+    size: str = "M3",
+    total_depth_mm: float = 10.0,
+    nozzle_mm: str = "0.4",
+    material: str = "PLA",
+    plugged: bool = False,
+    free_fit: bool = False,
+    extra_clearance_mm: float = 0.0,
+):
+    """Returns a vertical DIN 912 through-clearance bore + flush/plugged socket-head counterbore cutter (open upward at +Z)."""
+    _, m3d = _import_mesh_libs()
+    spec = load_hardware_spec()
+    _, delta = _effective_delta(spec, nozzle_mm, material)
+    s_key = size.upper()
+    ch = spec["clearanceHolesMm"][s_key]
+    cb = spec["socketHeadCounterboresMm"][s_key]
+    segs = int(spec["circleMinSegments"])
+
+    thru_r = (float(ch["free" if free_fit else "standard"]) + delta + extra_clearance_mm) * 0.5
+    cb_r = (float(cb["counterboreDia"]) + delta + extra_clearance_mm) * 0.5
+    cb_d = float(cb["depthPlugged" if plugged else "depthFlush"])
+    if total_depth_mm <= cb_d:
+        raise ValueError(f"total_depth_mm ({total_depth_mm}) must exceed counterbore depth ({cb_d})")
+
+    thru = m3d.Manifold.cylinder(total_depth_mm + 1.0, thru_r, thru_r, segs).translate([0.0, 0.0, -0.5])
+    head = m3d.Manifold.cylinder(cb_d + 0.5, cb_r, cb_r, segs).translate([0.0, 0.0, total_depth_mm - cb_d])
+    return thru + head
+
+
 def _write_outputs(out_3mf: Path, out_stl: Path, title: str, name: str, solid: Any) -> None:
     if str(REPO_ROOT / "tools") not in sys.path:
         sys.path.insert(0, str(REPO_ROOT / "tools"))
